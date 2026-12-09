@@ -149,9 +149,9 @@ prepara a sonda e abre o jogo — o mesmo efeito de rodar `jogar-com-chat.sh`.
 ## Site publicado
 
 O site em `https://projectjadechat.netlify.app` é só o chat ao vivo, o contador
-de Exalted e o rank de bosses (as outras seções de mods foram removidas). Ele usa
-o relay público por padrão; mensagens novas entram sozinhas quando o jogo está
-aberto no PC da captura.
+de Exalted e o rank de bosses. Ele usa o relay público por padrão; 
+mensagens novas entram sozinhas quando o jogo está
+aberto no PC da sonda.
 
 Parâmetros úteis na URL:
 
