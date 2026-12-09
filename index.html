@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat do Project Jade</title>
+<style>
+  :root{
+    --bg:#080a08;
+    --panel:#111510;
+    --panel2:#161b14;
+    --line:#2a3228;
+    --ink:#d9e0d5;
+    --mut:#8b9686;
+    --jade:#74d68f;
+    --jade-dim:#3f8f56;
+    --gold:#c9a44a;
+    --amber:#d8a13c;
+    --red:#d1685c;
+    --blue:#7fa9d8;
+    --violet:#b18ad8;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 620px at 50% -10%, #1a2318 0%, #0c0f0b 55%, #060706 100%);
+    color:var(--ink);
+    font:15px/1.55 Arial,"Helvetica Neue",Helvetica,sans-serif;
+    display:flex;
+    flex-direction:column;
+    min-height:100dvh;
+  }
+  a{color:var(--jade)}
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    padding:18px clamp(16px,4vw,38px) 14px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(20,26,18,.92), rgba(11,14,10,.75));
+    backdrop-filter:blur(6px);
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .mark{
+    width:42px;height:42px;flex:0 0 auto;border-radius:10px;
+    display:grid;place-items:center;
+    border:1px solid #33543a;
+    background:radial-gradient(circle at 30% 25%, #2e5b38, #101a12 70%);
+    color:#a9f0bd;font-size:20px;
+    box-shadow:0 0 24px rgba(80,200,120,.18), inset 0 0 12px rgba(0,0,0,.55);
+  }
+  h1{
+    margin:0;font-family:Georgia,"Times New Roman",serif;
+    font-size:clamp(19px,2.5vw,26px);
+    letter-spacing:.7px;font-weight:600;color:#e8efe3;
+  }
+  .sub{margin:2px 0 0;color:var(--mut);font-size:12.5px;letter-spacing:.2px}
+  .status-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:7px 12px;border-radius:999px;
+    border:1px solid var(--line);
+    background:#0d110c;color:var(--mut);
+    font-size:12.5px;font-weight:600;letter-spacing:.3px;
+    white-space:nowrap;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 3px rgba(255,255,255,.03)}
+  .pill.on{color:#bff3cd;border-color:#2f5d3c;background:#0d1a11}
+  .pill.on .dot{background:var(--jade);box-shadow:0 0 10px rgba(116,214,143,.8)}
+  .pill.off{color:#f0d5a0;border-color:#584521;background:#1a1509}
+  .pill.off .dot{background:var(--amber);box-shadow:0 0 10px rgba(216,161,60,.6)}
+  .pill.err{color:#f0b3ab;border-color:#5d2d27;background:#1a0f0d}
+  .pill.err .dot{background:var(--red);box-shadow:0 0 10px rgba(209,104,92,.6)}
+  .who{font-size:11.5px;color:var(--mut)}
+
+  main{
+    flex:1 1 auto;min-height:0;
+    width:min(1080px,100%);
+    margin:0 auto;
+    padding:18px clamp(12px,3vw,26px) 8px;
+    display:flex;flex-direction:column;
+  }
+  .notice{
+    display:none;
+    margin:0 0 12px;padding:10px 12px;border-radius:8px;
+    border:1px solid #5a4320;background:#1c1608;color:#efd7a4;font-size:13px;
+  }
+  .notice.show{display:block}
+  .meta{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    color:var(--mut);font-size:12px;padding:0 4px 8px;
+  }
+  .meta b{color:#cbd6c6;font-weight:600}
+
+  .chat{
+    position:relative;
+    flex:1 1 auto;min-height:260px;
+    border:1px solid var(--line);border-radius:12px;
+    background:
+      linear-gradient(180deg, rgba(20,27,18,.55), rgba(9,12,8,.78)),
+      radial-gradient(800px 300px at 50% 0%, rgba(54,96,62,.16), transparent 70%);
+    box-shadow:0 18px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.015);
+    overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  .log{
+    flex:1 1 auto;min-height:0;overflow-y:auto;
+    padding:16px clamp(12px,2.5vw,20px) 18px;
+    scroll-behavior:smooth;
+    scrollbar-width:thin;scrollbar-color:#33402f transparent;
+  }
+  .log::-webkit-scrollbar{width:10px}
+  .log::-webkit-scrollbar-thumb{background:#2b3628;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+
+  .empty{
+    height:100%;min-height:220px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;gap:8px;color:var(--mut);
+    padding:30px;
+  }
+  .empty .big{font-size:30px;opacity:.45}
+  .empty p{margin:0;max-width:440px;font-size:13px;line-height:1.6}
+
+  .divider{
+    display:flex;align-items:center;gap:12px;margin:16px 4px;
+    color:#7f8d79;font-size:11px;letter-spacing:.8px;text-transform:uppercase;
+  }
+  .divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#2a3427,transparent)}
+
+  .msg{
+    display:flex;gap:10px;align-items:baseline;
+    padding:5px 8px;border-radius:7px;
+    margin:1px 0;
+    transition:background .15s;
+  }
+  .msg:hover{background:rgba(116,214,143,.045)}
+  .msg .time{
+    flex:0 0 auto;color:#5f6b5b;font-size:11px;
+    font-variant-numeric:tabular-nums;padding-top:2px;width:42px;
+  }
+  .msg .body{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+  .msg .sender{
+    font-weight:700;color:var(--gold);
+    margin-right:2px;
+  }
+  .msg.global .sender{color:#e4c979}
+  .msg.party .sender{color:#8fc4ec}
+  .msg.whisper .sender{color:#c7a1ea}
+  .msg .text{color:#dbe4d6}
+  .msg.party .text{color:#cfe2f0}
+  .msg.whisper .text{color:#e4d4f2}
+  .msg.system .text{color:#9dab96;font-style:italic}
+  .msg .ch{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;
+    padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px;
+    border:1px solid #3a4a35;color:#9db896;background:#141b12;
+  }
+  .msg.party .ch{color:#a8cdea;border-color:#2e4557;background:#101820}
+  .msg.whisper .ch{color:#d2b6ef;border-color:#48345e;background:#171020}
+
+  .jump{
+    position:absolute;right:14px;bottom:12px;
+    display:none;align-items:center;gap:7px;
+    border:1px solid #35563c;background:#122016;color:#bdf0cb;
+    padding:7px 12px;border-radius:999px;cursor:pointer;
+    font:inherit;font-size:12px;font-weight:600;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  .jump.show{display:inline-flex}
+
+  footer{
+    width:min(1080px,100%);margin:0 auto;
+    padding:8px clamp(16px,3vw,26px) 18px;
+    color:#6c7767;font-size:11.5px;line-height:1.6;
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  footer .kbd{
+    font-family:Consolas,"Courier New",monospace;font-size:11px;
+    border:1px solid var(--line);border-radius:4px;padding:0 5px;color:#93a58c;background:#0d110c;
+  }
+  @media (max-width:620px){
+    header{align-items:flex-start;flex-direction:column;gap:10px}
+    .status-wrap{align-items:flex-start}
+    .msg .time{width:38px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true">◈</div>
+    <div>
+      <h1>Chat do Project Jade</h1>
+      <p class="sub">Ponte local — lê o chat que o cliente já recebeu</p>
+    </div>
+  </div>
+  <div class="status-wrap">
+    <div id="pill" class="pill err"><span class="dot"></span><span id="pillText">Conectando…</span></div>
+    <div id="who" class="who">&nbsp;</div>
+  </div>
+</header>
+
+<main>
+  <div id="notice" class="notice"></div>
+
+  <div class="meta">
+    <span id="count">Nenhuma mensagem</span>
+    <span id="updated">—</span>
+  </div>
+
+  <section class="chat" aria-label="Histórico do chat">
+    <div id="log" class="log" role="log" aria-live="polite">
+      <div id="empty" class="empty">
+        <div class="big">⌁</div>
+        <strong>Ainda não há mensagens capturadas</strong>
+        <p>Abra o jogo com a sonda ativa. O chat aparece aqui em tempo real e continua visível depois que o jogo fechar.</p>
+      </div>
+    </div>
+    <button id="jump" class="jump" type="button">↓ novas mensagens <span id="jumpN"></span></button>
+  </section>
+</main>
+
+<footer>
+  <span>Somente leitura. A sonda não envia nada ao servidor do jogo.</span>
+  <span>Servidor local em <span class="kbd" id="origin">127.0.0.1</span></span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const API = "/api/messages";
+  const POLL_MS = 700;
+
+  const logEl = document.getElementById("log");
+  const emptyEl = document.getElementById("empty");
+  const pillEl = document.getElementById("pill");
+  const pillText = document.getElementById("pillText");
+  const whoEl = document.getElementById("who");
+  const countEl = document.getElementById("count");
+  const updatedEl = document.getElementById("updated");
+  const jumpEl = document.getElementById("jump");
+  const jumpN = document.getElementById("jumpN");
+  const noticeEl = document.getElementById("notice");
+  document.getElementById("origin").textContent = location.host || "abra pelo servidor local";
+
+  let last = 0;
+  let total = 0;
+  let stick = true;
+  let pending = 0;
+  let timer = null;
+  let failures = 0;
+
+  if (location.protocol === "file:") {
+    noticeEl.textContent = "Esta página precisa ser aberta pelo servidor local: rode ./iniciar.sh e acesse http://127.0.0.1:8765/";
+    noticeEl.classList.add("show");
+  }
+
+  function stripTags(s) {
+    // Remove tags de rich text do TMP (<color=...>, <link=...>, </color> etc.).
+    return String(s).replace(/<[^>]{0,240}>/g, "");
+  }
+
+  function cleanText(s) {
+    return stripTags(s).replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
+  }
+
+  function classify(raw) {
+    let text = cleanText(raw);
+    let channel = "";
+    let system = false;
+
+    const ch = text.match(/^[\[(](global|party|whisper|sistema|system|servidor|server)[\])]\s*/i);
+    if (ch) {
+      const key = ch[1].toLowerCase();
+      text = text.slice(ch[0].length);
+      if (key === "global") channel = "global";
+      else if (key === "party") channel = "party";
+      else if (key === "whisper") channel = "whisper";
+      else { system = true; channel = "system"; }
+    }
+
+    let sender = "";
+    let body = text;
+    const m = text.match(/^([^:]{1,30}):\s*(.*)$/);
+    if (m) {
+      sender = m[1].trim();
+      body = m[2];
+    } else {
+      system = true;
+      channel = "system";
+    }
+
+    if (!body) { body = text; sender = ""; }
+    return { channel: channel || (system ? "system" : "global"), system, sender, body, text };
+  }
+
+  function timeLabel(ms) {
+    if (!ms || typeof ms !== "number") return "";
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function addMessage(obj) {
+    if (obj && obj.type === "session") {
+      const div = document.createElement("div");
+      div.className = "divider";
+      const who = cleanText(obj.player || "");
+      div.textContent = who ? "sessão de " + who : "nova sessão";
+      logEl.appendChild(div);
+      return;
+    }
+
+    const raw = obj && typeof obj.text === "string" ? obj.text : "";
+    if (!raw) return;
+
+    const info = classify(raw);
+    const row = document.createElement("div");
+    row.className = "msg " + info.channel + (info.system ? " system" : "");
+
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = timeLabel(obj.t);
+    row.appendChild(time);
+
+    const body = document.createElement("span");
+    body.className = "body";
+
+    if (!info.system && info.sender) {
+      if (info.channel === "party" || info.channel === "whisper") {
+        const ch = document.createElement("span");
+        ch.className = "ch";
+        ch.textContent = info.channel === "party" ? "GRUPO" : "SUSSURRO";
+        body.appendChild(ch);
+      }
+      const sender = document.createElement("span");
+      sender.className = "sender";
+      sender.textContent = info.sender + ":";
+      body.appendChild(sender);
+      body.appendChild(document.createTextNode(" "));
+    }
+
+    const text = document.createElement("span");
+    text.className = "text";
+    text.textContent = info.body;
+    body.appendChild(text);
+    row.appendChild(body);
+
+    logEl.appendChild(row);
+    total++;
+  }
+
+  function removeEmpty() {
+    if (emptyEl && emptyEl.parentNode) emptyEl.parentNode.removeChild(emptyEl);
+  }
+
+  function atBottom() {
+    return logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 70;
+  }
+
+  function scrollBottom(smooth) {
+    logEl.scrollTo({ top: logEl.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+    stick = true;
+    pending = 0;
+    jumpEl.classList.remove("show");
+  }
+
+  function showJump() {
+    jumpN.textContent = pending > 0 ? "(" + pending + ")" : "";
+    jumpEl.classList.add("show");
+  }
+
+  function setStatus(status) {
+    const fresh = !!(status && status.fresh);
+    const hasProbe = !!(status && status.probe);
+    const player = status && status.player ? String(status.player) : "";
+
+    pillEl.classList.remove("on", "off", "err");
+    if (fresh) {
+      pillEl.classList.add("on");
+      pillText.textContent = "Sonda online";
+      whoEl.textContent = player ? "personagem: " + player : "jogo conectado";
+    } else if (!hasProbe) {
+      pillEl.classList.add("off");
+      pillText.textContent = "Sem sonda ainda";
+      whoEl.textContent = "abra o jogo com ./sonda/jogar-com-chat.sh";
+    } else {
+      pillEl.classList.add("off");
+      pillText.textContent = "Jogo fechado";
+      whoEl.textContent = player
+        ? "última sessão: " + player
+        : "mostrando as últimas mensagens";
+    }
+
+    if (status && typeof status.age_ms === "number") {
+      const sec = Math.max(0, Math.round(status.age_ms / 1000));
+      updatedEl.textContent = fresh
+        ? "atualizado agora"
+        : "parado há " + (sec < 60 ? sec + " s" : Math.round(sec / 60) + " min");
+    } else {
+      updatedEl.textContent = "—";
+    }
+  }
+
+  function renderList(messages, reset) {
+    if (reset) {
+      logEl.replaceChildren();
+      total = 0;
+      if (!messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = '<div class="big">⌁</div><strong>Nenhuma mensagem</strong><p>O arquivo de mensagens foi reiniciado.</p>';
+        logEl.appendChild(empty);
+      }
+    }
+
+    removeEmpty();
+    const near = atBottom();
+    for (const obj of messages) addMessage(obj);
+    if (reset || near) scrollBottom(false);
+    else { pending += messages.length; showJump(); }
+  }
+
+  function updateCount() {
+    if (total === 0) {
+      countEl.textContent = "Nenhuma mensagem";
+    } else if (total === 1) {
+      countEl.textContent = "1 mensagem";
+    } else {
+      countEl.textContent = total + " mensagens";
+    }
+  }
+
+  async function poll() {
+    let data;
+    try {
+      const res = await fetch(API + "?since=" + last + "&limit=400", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      data = await res.json();
+      failures = 0;
+      noticeEl.classList.remove("show");
+    } catch (err) {
+      failures++;
+      pillEl.classList.remove("on", "off");
+      pillEl.classList.add("err");
+      pillText.textContent = "Servidor offline";
+      whoEl.textContent = "verifique ./iniciar.sh";
+      if (failures >= 2) {
+        noticeEl.textContent = "Não consegui falar com o servidor local. Rode ./iniciar.sh no terminal.";
+        noticeEl.classList.add("show");
+      }
+      timer = setTimeout(poll, Math.min(5000, POLL_MS * 2));
+      return;
+    }
+
+    setStatus(data.status);
+
+    if (data.reset && last > 0) {
+      last = 0;
+    }
+
+    if (data.messages && data.messages.length) {
+      renderList(data.messages, !!data.reset);
+      updateCount();
+    }
+
+    if (typeof data.last === "number") {
+      if (data.last < last) {
+        // arquivo reiniciado no servidor: recarrega do zero
+        last = 0;
+      } else {
+        last = data.last;
+      }
+    }
+
+    timer = setTimeout(poll, POLL_MS);
+  }
+
+  logEl.addEventListener("scroll", function () {
+    stick = atBottom();
+    if (stick) {
+      pending = 0;
+      jumpEl.classList.remove("show");
+    }
+  });
+
+  jumpEl.addEventListener("click", function () { scrollBottom(true); });
+
+  window.addEventListener("beforeunload", function () { if (timer) clearTimeout(timer); });
+
+  poll();
+})();
+</script>
+</body>
+</html>

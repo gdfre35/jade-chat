@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.so
+*.o
+*.log
+*.tmp
+keeper.env
