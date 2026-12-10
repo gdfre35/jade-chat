@@ -25,6 +25,17 @@ Site (Netlify)
   -> (sob demanda) baixa histórico completo comprimido
 ```
 
+Com vários PCs, entra o agregador no meio (o site continua igual):
+
+```text
+PC A (sonda + relay contribuidor) ─┐
+PC B (sonda + relay contribuidor) ─┼─ broker MQTT ─→ agregador.py (VPS) ─→ tópico do site
+PC C ...                           ─┘                    │
+                                              verifica assinaturas
+                                              deduplica + recalcula ranks
+                                              assina com a chave do site
+```
+
 Nada é enviado ao servidor do jogo. A sonda só lê dados que o próprio cliente já recebeu.
 
 ## 1) Sonda (`sonda/jade_chat_probe.c`)
@@ -153,7 +164,37 @@ Payload inválido/assinatura inválida é ignorado.
   - baixa histórico completo quando necessário;
   - junta, remove duplicados e pagina (“carregar mais antigas”).
 
-## 4) Keeper (opcional, local)
+## 4) Agregador (vários PCs)
+
+O relay normal publica direto no tópico do site. Isso funciona para um único PC,
+mas dois PCs publicando no mesmo tópico sobrescrevem o snapshot um do outro e
+duplicam mensagens/ranks.
+
+O `agregador.py` resolve isso:
+
+- cada PC roda o relay em **modo contribuidor** (`./contribuir.sh start`);
+- o contribuidor publica em `<base>/contrib/<id>` e `<base>/contrib/<id>/history`,
+  assinando com a **própria chave** (`~/.jade-chat/contrib-key.pem`);
+- o `contribuir.sh` grava `~/.jade-chat/relay.env` (tópico + chave). O
+  `relay.sh`/keeper/autostart carregam esse arquivo, então o modo contribuidor
+  persiste;
+- o agregador assina `<base>/contrib/+` e `<base>/contrib/+/history` nos dois
+  brokers, confere a assinatura de cada contribuidor contra
+  `~/.jade-chat/agregador/contributors.json` e ignora quem não estiver
+  cadastrado ou tiver assinatura inválida;
+- junta as mensagens por texto normalizado + janela de tempo
+  (`JADE_AGG_DEDUPE_MS`, padrão 15 s), mantendo o horário canônico da primeira
+  sonda que viu o evento (o site usa `t|s|text` como chave);
+- recalcula Exalted/Bosses/PvP a partir das mensagens únicas (não soma ranks
+  prontos, para não contar a mesma morte duas vezes);
+- publica `<base>/state` e `<base>/state/history` assinados com a chave do site
+  (a mesma de `RELAY.pub` no `index.html`).
+
+Para o site, o payload final tem o mesmo formato de antes. Ver
+[AGREGADOR.md](AGREGADOR.md) para deploy (VPS/systemd), cadastro de chaves e
+migração segura.
+
+## 5) Keeper (opcional, local)
 
 `manter-jogo-aberto.sh` + `keeper_input.py` são automações locais:
 - reinicia o jogo se fechar;
@@ -171,4 +212,4 @@ Isso não muda o protocolo do site; só ajuda a manter o jogo/sonda ativos.
 - **Privacidade**: limitada no modo atual (tópico MQTT público = quem achar pode ler).
 - **Disponibilidade**: depende de broker público e do seu PC/jogo estarem ligados.
 - **Integridade do jogo**: sonda é leitura de memória; ainda assim pode conflitar com ToS do jogo.
-- **Segredos locais**: `relay-key.pem` e credenciais do keeper não devem ser publicados.
+- **Segredos locais**: `relay-key.pem`, `contrib-key.pem`, chave do agregador e credenciais do keeper não devem ser publicados.

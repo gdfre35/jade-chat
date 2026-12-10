@@ -27,6 +27,10 @@ publicado se conecta por WebSocket seguro, **verifica a assinatura RSA** e mostr
 apenas o que foi assinado pela sua máquina. O broker retém o último snapshot,
 então o histórico continua visível mesmo com o jogo/PC fechado.
 
+Com mais de um PC contribuindo, o `agregador.py` fica no meio: cada PC publica
+em `<base>/contrib/<id>` com a própria chave e o agregador publica um único
+snapshot assinado no tópico do site. Veja [AGREGADOR.md](AGREGADOR.md).
+
 ```
 jogo (Wine) ─ PlayerChat.history ─ sonda .so ─ messages.jsonl
                                                   │
@@ -136,6 +140,28 @@ Se a chave for gerada de novo, atualize o site com a nova pública:
 ```bash
 python3 relay.py --print-key
 ```
+
+### Vários PCs (agregador)
+
+Para mais de um PC alimentar o mesmo site (e o site continuar no ar quando um
+PC desliga), use o agregador. O site não muda.
+
+No PC de cada amigo (contribuidor):
+
+```bash
+./contribuir.sh start   # publica em <base>/contrib/<id> com chave própria
+./contribuir.sh key     # mostra a chave pública para cadastrar no agregador
+./contribuir.sh stop
+```
+
+No servidor do agregador (VPS/Oracle Always Free):
+
+```bash
+./agregador.py --add-key casa 'CHAVE_PUBLICA_DO_AMIGO'
+./agregador.sh start
+```
+
+Guia completo (deploy, systemd, migração segura): [AGREGADOR.md](AGREGADOR.md).
 
 ## Abrir no login
 

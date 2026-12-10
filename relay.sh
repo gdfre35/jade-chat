@@ -12,6 +12,17 @@ set -euo pipefail
 
 BASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CHAT_DIR="${JADE_CHAT_DIR:-$HOME/.jade-chat}"
+
+# Modo contribuidor (opcional): ~/.jade-chat/relay.env com JADE_CHAT_TOPIC e
+# JADE_CHAT_KEY. Assim keeper/autostart/jogar-com-chat tambem contribuem.
+ENVFILE="${JADE_RELAY_ENV:-$CHAT_DIR/relay.env}"
+if [ -f "$ENVFILE" ]; then
+    set -a
+    # shellcheck disable=SC1090
+    . "$ENVFILE"
+    set +a
+fi
+CHAT_DIR="${JADE_CHAT_DIR:-$CHAT_DIR}"
 PIDFILE="$CHAT_DIR/relay.pid"
 LOGFILE="$CHAT_DIR/relay.log"
 
