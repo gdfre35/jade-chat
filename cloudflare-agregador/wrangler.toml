@@ -1,0 +1,21 @@
+name = "jade-chat-agregador"
+main = "src/index.js"
+compatibility_date = "2026-04-01"
+
+[durable_objects]
+bindings = [
+  { name = "AGGREGATOR", class_name = "AggregatorDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AggregatorDO"]
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# Tópico do site (o mesmo de RELAY_TOPIC no index.html). Não é segredo.
+AGG_TOPIC = "jade/chat/f68d2b5dfe9b91346a90cf29/state"
+# AGG_CONTRIB_PREFIX = "jade/chat/f68d2b5dfe9b91346a90cf29/contrib"
+# AGG_BROKERS = "wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt"

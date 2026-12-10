@@ -1,0 +1,14 @@
+{
+  "name": "jade-chat-agregador",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "status": "wrangler tail --format=pretty"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

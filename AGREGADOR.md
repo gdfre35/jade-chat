@@ -59,6 +59,10 @@ O agregador resolve isso ficando como o **único publicador** do tópico do site
 - Os arquivos `agregador.py`, `agregador.sh` e `relay.py` do projeto.
 - As chaves públicas dos contribuidores.
 
+> **Opção Cloudflare (sem VPS):** existe uma versão Worker + Durable Object em
+> `cloudflare-agregador/` (veja o README dela). Ela usa MQTT por WebSocket e
+> alarm do DO (latência ~30 s), sem precisar de máquina sempre ligada.
+
 ## Passo a passo
 
 ### 1. Preparar a máquina do agregador
