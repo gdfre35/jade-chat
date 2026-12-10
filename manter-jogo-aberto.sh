@@ -17,6 +17,9 @@
 #   JADE_LOGIN_PASS           senha da conta
 #   JADE_KEEPER_UPDATE_MIN    minutos entre checagens de update com jogo aberto (padrao: 10)
 #   JADE_KEEPER_LOGIN_AFTER_S segundos sem status "fresh" para tentar login (padrao: 150)
+#   JADE_LOGIN_MINIMIZE       auto|always|never: minimiza a janela de novo apos
+#                             o login, se ela estava minimizada (padrao: auto)
+#   JADE_LOGIN_WAIT_S         segundos aguardando a sonda confirmar a sessao (padrao: 60)
 #   JADE_KEEPER_RESTART_S     espera antes de reabrir apos fechar (padrao: 15)
 #   JADE_KEEPER_LOG           arquivo de log
 #
@@ -198,14 +201,20 @@ attempt_login() {
         return 1
     fi
     log "tentando login automatico (modo=$mode, $(status_summary))"
+    # O helper restaura a janela se estiver minimizada e, apos entrar no
+    # personagem, minimiza de novo (JADE_LOGIN_MINIMIZE=auto).
     DISPLAY="${DISPLAY:-:0}" \
     JADE_LOGIN_USER="$JADE_LOGIN_USER" \
     JADE_LOGIN_PASS="$JADE_LOGIN_PASS" \
     JADE_LOGIN_MODE="$mode" \
+    JADE_LOGIN_MINIMIZE="${JADE_LOGIN_MINIMIZE:-auto}" \
+    JADE_LOGIN_WAIT_S="${JADE_LOGIN_WAIT_S:-60}" \
+    JADE_CHAT_STATUS="$STATUS" \
     python3 "$INPUT_HELPER" login >>"$LOG" 2>&1 || {
         log "helper de login retornou erro"
         return 1
     }
+    log "login concluido (helper retornou sucesso)"
     return 0
 }
 

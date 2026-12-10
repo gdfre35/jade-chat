@@ -158,7 +158,10 @@ Payload inválido/assinatura inválida é ignorado.
 `manter-jogo-aberto.sh` + `keeper_input.py` são automações locais:
 - reinicia o jogo se fechar;
 - roda `jade update` antes de reabrir;
-- tenta login automático (X11/XWayland) quando a sonda não está fresca por muito tempo.
+- tenta login automático (X11/XWayland) quando a sonda não está fresca por muito tempo;
+- se a janela estiver minimizada, restaura/foca antes do login, seleciona o
+  personagem e, depois que a sonda confirma a sessão, minimiza novamente
+  (`JADE_LOGIN_MINIMIZE=auto|always|never`).
 
 Isso não muda o protocolo do site; só ajuda a manter o jogo/sonda ativos.
 

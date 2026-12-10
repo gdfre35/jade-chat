@@ -73,7 +73,10 @@ Esse script adicional:
 - se o jogo fechar/cair, atualiza se preciso e abre de novo;
 - se o jogo ficar sem sessão logada por muito tempo, tenta login automático
   (primeiro Enter/Esc para senha lembrada/diálogo de desconexão; depois, se
-  necessário, preenche usuário/senha).
+  necessário, preenche usuário/senha);
+- se a janela estiver **minimizada** na hora do login, restaura/foca a janela,
+  faz o login, seleciona o personagem, entra no jogo e **minimiza de novo**
+  (só quando o status da sonda confirma que entrou).
 
 Configuração opcional em `~/.jade-chat/keeper.env` (recomendado `chmod 600`):
 
@@ -82,6 +85,8 @@ JADE_LOGIN_USER="SEU_USUARIO"
 JADE_LOGIN_PASS="SUA_SENHA"
 JADE_KEEPER_UPDATE_MIN=10      # checagem de update com jogo aberto
 JADE_KEEPER_LOGIN_AFTER_S=150  # espera antes de tentar login automático
+JADE_LOGIN_MINIMIZE=auto       # auto|always|never (minimiza após o login)
+JADE_LOGIN_WAIT_S=60           # espera a sonda confirmar a sessão
 JADE_KEEPER_RESTART_S=15       # espera antes de reabrir após fechar
 ```
 
