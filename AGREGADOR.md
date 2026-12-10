@@ -62,6 +62,11 @@ O agregador resolve isso ficando como o **único publicador** do tópico do site
 > **Opção Cloudflare (sem VPS):** existe uma versão Worker + Durable Object em
 > `cloudflare-agregador/` (veja o README dela). Ela usa MQTT por WebSocket e
 > alarm do DO (latência ~30 s), sem precisar de máquina sempre ligada.
+>
+> **Opção Netlify (mesmo site):** existe uma versão em `netlify-agregador/` (e
+> os mesmos arquivos foram preparados em `/home/pc/Downloads/jade-site/`) usando
+> Netlify Scheduled Function + Blobs (latência ~1 min). Precisa deploy via
+> Netlify CLI/Git (o deploy por zip manual não empacota Functions).
 
 ## Passo a passo
 
