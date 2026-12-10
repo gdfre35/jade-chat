@@ -524,6 +524,11 @@ def cmd_login() -> int:
     except Exception:
         wait_s = 60.0
 
+    # Seguranca: se a sessao ja esta ativa, nao manda teclas/cliques no jogo.
+    if mode in ("auto", "gentle") and _status_fresh():
+        _log("keeper_input: sessao ja esta ativa; login ignorado")
+        return 0
+
     d = _connect()
     wid = find_game_window(d)
     if wid is None:
