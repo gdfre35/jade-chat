@@ -140,8 +140,10 @@ python3 relay.py --print-key
 ## Abrir no login
 
 O arquivo `~/.config/autostart/project-jade-chat.desktop` chama
-`jade-chat/autostart.sh` cerca de 10 s depois do login. Ele sobe o relay,
-prepara a sonda e abre o jogo — o mesmo efeito de rodar `jogar-com-chat.sh`.
+`jade-chat/autostart.sh` cerca de 10 s depois do login. Por padrão ele inicia o
+keeper (`manter-jogo-aberto.sh`), que sobe o relay, aplica update se preciso,
+abre o jogo com a sonda e mantém tudo ativo (auto-restart e login automático).
+Se o keeper não existir, cai no launcher simples `sonda/jogar-com-chat.sh`.
 
 - **desativar**: em *Configurações do Sistema → Inicialização e Desligamento →
   Inicialização automática*, desmarque “Project Jade (com chat)”; ou apague
@@ -297,7 +299,7 @@ novo. O relay reconstrói o que estiver no histórico atual de mensagens (últim
 | `index.html` | interface local do chat |
 | `relay.py` | publisher MQTT assinado (sem dependências) |
 | `relay.sh` | start/stop/status do relay em segundo plano |
-| `autostart.sh` | abre o jogo com a sonda no login |
+| `autostart.sh` | no login, inicia o keeper (relay + sonda + jogo) |
 | `iniciar.sh` | sobe o servidor, inicia o relay e abre o navegador |
 
 ## Variáveis de ambiente
