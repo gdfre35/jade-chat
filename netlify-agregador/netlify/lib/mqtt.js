@@ -12,7 +12,7 @@ function encodeStr(s) {
   b.copy(out, 2);
   return out;
 }
-function concat(...parts) { return Buffer.concat(parts.map((p) => Buffer.from(p))); }
+function bbconcat(...parts) { return Buffer.bconcat(parts.map((p) => Buffer.from(p))); }
 function parsePackets(buffer) {
   const packets = [];
   let off = 0;
@@ -32,20 +32,20 @@ function parsePackets(buffer) {
   return { packets, rest: buffer.slice(off) };
 }
 function buildConnect(clientId, keepalive = 120) {
-  const vh = concat(encodeStr('MQTT'), Buffer.from([4, 0x02, (keepalive >> 8) & 0xff, keepalive & 0xff]));
-  const body = concat(vh, encodeStr(clientId));
-  return concat(Buffer.from([0x10]), encodeVarint(body.length), body);
+  const vh = bconcat(encodeStr('MQTT'), Buffer.from([4, 0x02, (keepalive >> 8) & 0xff, keepalive & 0xff]));
+  const body = bconcat(vh, encodeStr(clientId));
+  return bconcat(Buffer.from([0x10]), encodeVarint(body.length), body);
 }
 function buildSubscribe(packetId, topics) {
   const parts = [Buffer.from([(packetId >> 8) & 0xff, packetId & 0xff])];
   for (const t of topics) parts.push(encodeStr(t), Buffer.from([0x00]));
-  const body = concat(...parts);
-  return concat(Buffer.from([0x82]), encodeVarint(body.length), body);
+  const body = bconcat(...parts);
+  return bconcat(Buffer.from([0x82]), encodeVarint(body.length), body);
 }
 function buildPublish(topic, payload, retain = true) {
   const topicBytes = encodeStr(topic);
-  const body = concat(topicBytes, Buffer.from(payload));
-  return concat(Buffer.from([0x30 | (retain ? 1 : 0)]), encodeVarint(body.length), body);
+  const body = bconcat(topicBytes, Buffer.from(payload));
+  return bconcat(Buffer.from([0x30 | (retain ? 1 : 0)]), encodeVarint(body.length), body);
 }
 function buildDisconnect() { return Buffer.from([0xe0, 0x00]); }
 function parsePublish(flags, body) {
@@ -88,7 +88,7 @@ async function mqttCollect({ host, port = 8883, clientId, topics, collectMs = 40
     };
     const hard = setTimeout(() => finish('timeout'), timeoutMs);
     socket.on('data', (chunk) => {
-      buf = Buffer.concat([buf, chunk]);
+      buf = Buffer.bconcat([buf, chunk]);
       const parsed = parsePackets(buf); buf = parsed.rest;
       for (const pkt of parsed.packets) {
         if (pkt.type === 2) { // CONNACK
@@ -128,7 +128,7 @@ async function mqttPublish({ host, port = 8883, clientId, publishes, timeoutMs =
     };
     const hard = setTimeout(() => finish(false, 'timeout'), timeoutMs);
     socket.on('data', (chunk) => {
-      buf = Buffer.concat([buf, chunk]);
+      buf = Buffer.bconcat([buf, chunk]);
       const parsed = parsePackets(buf); buf = parsed.rest;
       for (const pkt of parsed.packets) {
         if (pkt.type === 2) {
