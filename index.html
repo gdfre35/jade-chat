@@ -3,264 +3,334 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chat do Project Jade</title>
+<title>Project Jade — Chat ao vivo, Exalted, bosses e PvP</title>
 <style>
-  :root{
-    --bg:#080a08;
-    --panel:#111510;
-    --panel2:#161b14;
-    --line:#2a3228;
-    --ink:#d9e0d5;
-    --mut:#8b9686;
-    --jade:#74d68f;
-    --jade-dim:#3f8f56;
-    --gold:#c9a44a;
-    --amber:#d8a13c;
-    --red:#d1685c;
-    --blue:#7fa9d8;
-    --violet:#b18ad8;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;
-    background:
-      radial-gradient(1100px 620px at 50% -10%, #1a2318 0%, #0c0f0b 55%, #060706 100%);
-    color:var(--ink);
-    font:15px/1.55 Arial,"Helvetica Neue",Helvetica,sans-serif;
-    display:flex;
-    flex-direction:column;
-    min-height:100dvh;
-  }
-  a{color:var(--jade)}
-  header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:18px;
-    padding:18px clamp(16px,4vw,38px) 14px;
-    border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg, rgba(20,26,18,.92), rgba(11,14,10,.75));
-    backdrop-filter:blur(6px);
-  }
-  .brand{display:flex;align-items:center;gap:14px;min-width:0}
-  .mark{
-    width:42px;height:42px;flex:0 0 auto;border-radius:10px;
-    display:grid;place-items:center;
-    border:1px solid #33543a;
-    background:radial-gradient(circle at 30% 25%, #2e5b38, #101a12 70%);
-    color:#a9f0bd;font-size:20px;
-    box-shadow:0 0 24px rgba(80,200,120,.18), inset 0 0 12px rgba(0,0,0,.55);
-  }
-  h1{
-    margin:0;font-family:Georgia,"Times New Roman",serif;
-    font-size:clamp(19px,2.5vw,26px);
-    letter-spacing:.7px;font-weight:600;color:#e8efe3;
-  }
-  .sub{margin:2px 0 0;color:var(--mut);font-size:12.5px;letter-spacing:.2px}
-  .status-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
-  .pill{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:7px 12px;border-radius:999px;
-    border:1px solid var(--line);
-    background:#0d110c;color:var(--mut);
-    font-size:12.5px;font-weight:600;letter-spacing:.3px;
-    white-space:nowrap;
-  }
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 3px rgba(255,255,255,.03)}
-  .pill.on{color:#bff3cd;border-color:#2f5d3c;background:#0d1a11}
-  .pill.on .dot{background:var(--jade);box-shadow:0 0 10px rgba(116,214,143,.8)}
-  .pill.off{color:#f0d5a0;border-color:#584521;background:#1a1509}
-  .pill.off .dot{background:var(--amber);box-shadow:0 0 10px rgba(216,161,60,.6)}
-  .pill.err{color:#f0b3ab;border-color:#5d2d27;background:#1a0f0d}
-  .pill.err .dot{background:var(--red);box-shadow:0 0 10px rgba(209,104,92,.6)}
-  .who{font-size:11.5px;color:var(--mut)}
+:root{
+  --bg:#0b0c0a; --pan:#141613; --pan2:#1a1d19; --line:#2a2e29;
+  --ink:#dadfd7; --mut:#8f978c; --jade:#72d58e; --gold:#c9a13d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:radial-gradient(1200px 700px at 50% 0%,#1d1a14 0%,var(--bg) 60%,#070807 100%);
+  color:var(--ink); font:15px/1.6 Arial,"Helvetica Neue",Helvetica,sans-serif;
+}
+h1,h2,h3{font-family:Cinzel,Georgia,serif; letter-spacing:1px}
+a{color:var(--jade); text-decoration:none}
+header{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:12px 18px; border-bottom:1px solid var(--line);
+  background:rgba(10,12,10,.92); backdrop-filter:blur(6px);
+}
+header h1{font-size:18px; margin:0; color:#f0e7cf}
+header h1 span{color:var(--jade)}
+header .tag{color:var(--mut); font-size:12px}
+main{max-width:1100px; margin:0 auto; padding:24px 18px 60px}
+.layout{display:grid; grid-template-columns:minmax(0,1fr) 344px; gap:18px; align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
 
-  main{
-    flex:1 1 auto;min-height:0;
-    width:min(1080px,100%);
-    margin:0 auto;
-    padding:18px clamp(12px,3vw,26px) 8px;
-    display:flex;flex-direction:column;
-  }
-  .notice{
-    display:none;
-    margin:0 0 12px;padding:10px 12px;border-radius:8px;
-    border:1px solid #5a4320;background:#1c1608;color:#efd7a4;font-size:13px;
-  }
-  .notice.show{display:block}
-  .meta{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    color:var(--mut);font-size:12px;padding:0 4px 8px;
-  }
-  .meta b{color:#cbd6c6;font-weight:600}
+.card{
+  background:linear-gradient(180deg,var(--pan2),var(--pan)); border:1px solid var(--line);
+  border-radius:10px; padding:18px; display:flex; flex-direction:column; gap:12px;
+}
 
-  .chat{
-    position:relative;
-    flex:1 1 auto;min-height:260px;
-    border:1px solid var(--line);border-radius:12px;
-    background:
-      linear-gradient(180deg, rgba(20,27,18,.55), rgba(9,12,8,.78)),
-      radial-gradient(800px 300px at 50% 0%, rgba(54,96,62,.16), transparent 70%);
-    box-shadow:0 18px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.015);
-    overflow:hidden;
-    display:flex;flex-direction:column;
-  }
-  .log{
-    flex:1 1 auto;min-height:0;overflow-y:auto;
-    padding:16px clamp(12px,2.5vw,20px) 18px;
-    scroll-behavior:smooth;
-    scrollbar-width:thin;scrollbar-color:#33402f transparent;
-  }
-  .log::-webkit-scrollbar{width:10px}
-  .log::-webkit-scrollbar-thumb{background:#2b3628;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.chat-card{height:calc(100vh - 178px); min-height:440px}
+@media(max-width:860px){.chat-card{height:auto; min-height:0}}
+.chat-top{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.chat-status{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:11.5px; font-weight:700; letter-spacing:.4px; color:var(--mut);
+  border:1px solid var(--line); background:#0e100d; border-radius:999px; padding:5px 11px;
+}
+.chat-status .dot{width:8px; height:8px; border-radius:50%; background:var(--mut)}
+.chat-status.on{color:#bff3cd; border-color:#2f5d3c; background:#0d1a11}
+.chat-status.on .dot{background:var(--jade); box-shadow:0 0 10px rgba(114,213,142,.8)}
+.chat-status.off{color:#f0d5a0; border-color:#584521; background:#1a1509}
+.chat-status.off .dot{background:var(--gold); box-shadow:0 0 10px rgba(201,161,61,.5)}
+.chat-who{font-size:12px; color:var(--mut)}
+.chat-src{margin-left:auto; font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:#7f8b7a}
+.chat-history{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--mut); min-height:26px}
+.chat-history button{
+  font:inherit; font-size:11.5px; color:#cfe8d5; background:#121810;
+  border:1px solid #2e3a2b; border-radius:7px; padding:4px 9px; cursor:pointer;
+}
+.chat-history button:hover:not(:disabled){border-color:#3f5a3a; background:#162014}
+.chat-history button:disabled{opacity:.45; cursor:default}
+.chat-history-info{margin-left:auto; color:#7f8b7a; font-size:11px}
+@media(max-width:860px){.chat-history-info{margin-left:0; width:100%}}
+.chat-log{
+  flex:1; min-height:260px; border:1px solid var(--line); border-radius:8px;
+  background:linear-gradient(180deg,rgba(20,27,18,.5),rgba(9,12,8,.75));
+  overflow-y:auto; padding:12px 14px;
+  scrollbar-width:thin; scrollbar-color:#33402f transparent;
+}
+@media(max-width:860px){.chat-log{height:58vh; flex:none}}
+.chat-log::-webkit-scrollbar{width:10px}
+.chat-log::-webkit-scrollbar-thumb{background:#2b3628; border-radius:8px; border:2px solid transparent; background-clip:content-box}
+.chat-empty{height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--mut); text-align:center; padding:24px; font-size:13px}
+.chat-empty strong{color:#cbd6c6}
+.chat-empty p{margin:0; max-width:520px; line-height:1.6}
+.chat-div{display:flex; align-items:center; gap:10px; margin:12px 2px; color:#7f8d79; font-size:10.5px; letter-spacing:.8px; text-transform:uppercase}
+.chat-div::before,.chat-div::after{content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,#2a3427,transparent)}
+.chat-msg{display:flex; gap:9px; align-items:baseline; padding:4px 7px; border-radius:6px; margin:1px 0}
+.chat-msg:hover{background:rgba(114,213,142,.05)}
+.chat-msg .time{flex:0 0 auto; width:40px; color:#5f6b5b; font-size:10.5px; font-variant-numeric:tabular-nums}
+.chat-msg .body{min-width:0; flex:1; overflow-wrap:anywhere; font-size:13.5px}
+.chat-msg .sender{font-weight:700; color:var(--gold); margin-right:2px}
+.chat-msg.party .sender{color:#8fc4ec}
+.chat-msg.whisper .sender{color:#c7a1ea}
+.chat-msg .text{color:#dbe4d6}
+.chat-msg.party .text{color:#cfe2f0}
+.chat-msg.whisper .text{color:#e4d4f2}
+.chat-msg.system .text{color:#9dab96; font-style:italic}
+.chat-msg .ch{
+  display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.5px;
+  padding:1px 5px; border-radius:4px; margin-right:5px;
+  border:1px solid #3a4a35; color:#9db896; background:#141b12;
+}
+.chat-msg.party .ch{color:#a8cdea; border-color:#2e4557; background:#101820}
+.chat-msg.whisper .ch{color:#d2b6ef; border-color:#48345e; background:#171020}
+.chat-note{font-size:12px; color:var(--mut); margin:0; line-height:1.6}
 
-  .empty{
-    height:100%;min-height:220px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;text-align:center;gap:8px;color:var(--mut);
-    padding:30px;
-  }
-  .empty .big{font-size:30px;opacity:.45}
-  .empty p{margin:0;max-width:440px;font-size:13px;line-height:1.6}
+.exalted-card{position:sticky; top:72px; gap:14px; transition:border-color .35s, box-shadow .35s}
+@media(max-width:860px){.exalted-card{position:static}}
+.exalted-head{display:flex; align-items:center; gap:10px}
+.exalted-head h2{margin:0; font-size:22px; color:#f0e7cf}
+.exalted-badge{
+  font-size:10px; text-transform:uppercase; letter-spacing:.8px; color:var(--gold);
+  border:1px solid #4a3a20; background:#171208; border-radius:999px; padding:3px 8px;
+}
+.exalted-total{
+  display:flex; align-items:baseline; gap:10px; padding:12px 14px;
+  border:1px solid #3a3220; border-radius:8px;
+  background:linear-gradient(180deg,#1a150a,#12100a);
+}
+.exalted-total strong{font-size:34px; line-height:1; font-family:Cinzel,Georgia,serif; color:#f0d98a}
+.exalted-total span{font-size:12px; color:#c9b98a}
+.exalted-list{
+  display:flex; flex-direction:column; gap:8px; max-height:46vh; overflow-y:auto;
+  scrollbar-width:thin; scrollbar-color:#3a3322 transparent;
+}
+@media(max-width:860px){.exalted-list{max-height:none}}
+.exalted-empty{margin:0; color:var(--mut); font-size:12.5px; line-height:1.6}
+.ex-item{border:1px solid var(--line); border-radius:8px; background:#101210; padding:8px 10px; display:flex; flex-direction:column; gap:2px}
+.ex-line{display:flex; align-items:baseline; gap:8px}
+.ex-nick{font-weight:700; color:var(--gold); font-size:13px}
+.ex-item-name{font-size:12.5px; color:#cfe8d5}
+.ex-when{font-size:10.5px; color:#6f7a6d; font-variant-numeric:tabular-nums}
+.exalted-card.flash{border-color:#7a6127; box-shadow:0 0 0 1px #7a612733, 0 0 26px #c9a13d26}
+.exalted-note{font-size:11.5px; color:var(--mut); margin:0; line-height:1.6}
+.exalted-note em{color:#cbbf98}
 
-  .divider{
-    display:flex;align-items:center;gap:12px;margin:16px 4px;
-    color:#7f8d79;font-size:11px;letter-spacing:.8px;text-transform:uppercase;
-  }
-  .divider::before,.divider::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#2a3427,transparent)}
+.bosses-card{margin-top:18px; gap:14px}
+.bosses-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.bosses-head h2{margin:0; font-size:22px; color:#f0e7cf}
+.bosses-total{font-size:12px; color:var(--mut)}
+.bosses-note{font-size:11.5px; color:var(--mut); margin:0; line-height:1.6}
+.bosses-note em{color:#cbbf98}
+.bosses-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px}
+.bosses-empty{margin:0; color:var(--mut); font-size:12.5px; line-height:1.6}
+.boss{border:1px solid var(--line); border-radius:9px; background:#101210; padding:11px 12px; display:flex; flex-direction:column; gap:8px}
+.boss-top{display:flex; align-items:flex-start; gap:10px}
+.boss-name{flex:1; min-width:0; font-weight:700; color:#e9dfc4; font-size:13.5px; line-height:1.35}
+.boss-kills{flex:0 0 auto; font-size:10.5px; color:var(--gold); border:1px solid #4a3a20; background:#171208; border-radius:999px; padding:2px 8px; white-space:nowrap}
+.boss-rank{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+.boss-rank li{display:flex; align-items:baseline; gap:8px; font-size:12.5px; min-width:0}
+.boss-rank .pos{flex:0 0 auto; width:16px; color:#6f7a6d; text-align:right; font-variant-numeric:tabular-nums}
+.boss-rank .nick{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#cfe8d5}
+.boss-rank li:first-child .nick{color:#f0d98a; font-weight:700}
+.boss-rank .k{flex:0 0 auto; color:#9aa894; font-size:11.5px; font-variant-numeric:tabular-nums}
+.boss-more{font-size:10.5px; color:#6f7a6d}
+.boss-last{font-size:10.5px; color:#6f7a6d; border-top:1px solid #1d231b; padding-top:6px}
 
-  .msg{
-    display:flex;gap:10px;align-items:baseline;
-    padding:5px 8px;border-radius:7px;
-    margin:1px 0;
-    transition:background .15s;
-  }
-  .msg:hover{background:rgba(116,214,143,.045)}
-  .msg .time{
-    flex:0 0 auto;color:#5f6b5b;font-size:11px;
-    font-variant-numeric:tabular-nums;padding-top:2px;width:42px;
-  }
-  .msg .body{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
-  .msg .sender{
-    font-weight:700;color:var(--gold);
-    margin-right:2px;
-  }
-  .msg.global .sender{color:#e4c979}
-  .msg.party .sender{color:#8fc4ec}
-  .msg.whisper .sender{color:#c7a1ea}
-  .msg .text{color:#dbe4d6}
-  .msg.party .text{color:#cfe2f0}
-  .msg.whisper .text{color:#e4d4f2}
-  .msg.system .text{color:#9dab96;font-style:italic}
-  .msg .ch{
-    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;
-    padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px;
-    border:1px solid #3a4a35;color:#9db896;background:#141b12;
-  }
-  .msg.party .ch{color:#a8cdea;border-color:#2e4557;background:#101820}
-  .msg.whisper .ch{color:#d2b6ef;border-color:#48345e;background:#171020}
+.pvp-card{margin-top:18px; gap:14px}
+.pvp-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+.pvp-head h2{margin:0; font-size:22px; color:#f0e7cf}
+.pvp-total{font-size:12px; color:var(--mut)}
+.pvp-note{font-size:11.5px; color:var(--mut); margin:0; line-height:1.6}
+.pvp-note em{color:#cbbf98}
+.pvp-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px}
+.pvp-empty{margin:0; color:var(--mut); font-size:12.5px; line-height:1.6}
+.pvp-player{border:1px solid #3a2323; background:rgba(16,8,8,.45); border-radius:10px; padding:12px}
+.pvp-top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+.pvp-name{font-size:14px; color:#eef6ea; font-weight:700}
+.pvp-kills{font-size:11px; padding:3px 8px; border-radius:999px; color:#f0d3d3; border:1px solid #5a3030; background:#1a0f0f; white-space:nowrap}
+.pvp-last{margin:6px 0 8px; font-size:11px; color:#8da08a}
+.pvp-victims{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:4px}
+.pvp-victims li{display:flex; gap:8px; align-items:baseline; font-size:12px}
+.pvp-victims .pos{width:18px; color:#7d8a78; font-size:10.5px}
+.pvp-victims .nick{flex:1; color:#dbe7d8; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pvp-victims .k{color:#d9c07a; font-variant-numeric:tabular-nums}
+.pvp-more{margin:0; color:var(--mut); font-size:11px}
+.pvp-details{margin-top:8px}
+.pvp-details summary{cursor:pointer; color:#f0cfcf; font-size:11.5px; user-select:none}
+.pvp-details[open] summary{margin-bottom:8px}
 
-  .jump{
-    position:absolute;right:14px;bottom:12px;
-    display:none;align-items:center;gap:7px;
-    border:1px solid #35563c;background:#122016;color:#bdf0cb;
-    padding:7px 12px;border-radius:999px;cursor:pointer;
-    font:inherit;font-size:12px;font-weight:600;
-    box-shadow:0 8px 24px rgba(0,0,0,.5);
-  }
-  .jump.show{display:inline-flex}
-
-  footer{
-    width:min(1080px,100%);margin:0 auto;
-    padding:8px clamp(16px,3vw,26px) 18px;
-    color:#6c7767;font-size:11.5px;line-height:1.6;
-    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  }
-  footer .kbd{
-    font-family:Consolas,"Courier New",monospace;font-size:11px;
-    border:1px solid var(--line);border-radius:4px;padding:0 5px;color:#93a58c;background:#0d110c;
-  }
-  @media (max-width:620px){
-    header{align-items:flex-start;flex-direction:column;gap:10px}
-    .status-wrap{align-items:flex-start}
-    .msg .time{width:38px}
-  }
+footer{border-top:1px solid var(--line); margin-top:40px; padding:22px 18px 40px; text-align:center; color:var(--mut); font-size:12.5px}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="brand">
-    <div class="mark" aria-hidden="true">◈</div>
-    <div>
-      <h1>Chat do Project Jade</h1>
-      <p class="sub">Ponte local — lê o chat que o cliente já recebeu</p>
-    </div>
-  </div>
-  <div class="status-wrap">
-    <div id="pill" class="pill err"><span class="dot"></span><span id="pillText">Conectando…</span></div>
-    <div id="who" class="who">&nbsp;</div>
-  </div>
+  <h1>PROJECT <span>JADE</span></h1>
+  <span class="tag">chat ao vivo · somente leitura</span>
 </header>
 
 <main>
-  <div id="notice" class="notice"></div>
-
-  <div class="meta">
-    <span id="count">Nenhuma mensagem</span>
-    <span id="updated">—</span>
-  </div>
-
-  <section class="chat" aria-label="Histórico do chat">
-    <div id="log" class="log" role="log" aria-live="polite">
-      <div id="empty" class="empty">
-        <div class="big">⌁</div>
-        <strong>Ainda não há mensagens capturadas</strong>
-        <p>Abra o jogo com a sonda ativa. O chat aparece aqui em tempo real e continua visível depois que o jogo fechar.</p>
+  <section class="layout">
+    <article class="card chat-card" id="chat">
+      <div class="chat-top">
+        <span id="chatState" class="chat-status"><span class="dot"></span><span id="chatStateText">Conectando…</span></span>
+        <span id="chatWho" class="chat-who">&nbsp;</span>
+        <span class="chat-src">relay assinado</span>
       </div>
+
+      <div class="chat-history">
+        <button id="loadOlder" type="button" disabled>Carregar mais antigas</button>
+        <button id="loadAll" type="button" disabled>Carregar tudo</button>
+        <button id="jumpLatest" type="button" hidden>Ir para o fim</button>
+        <span id="historyInfo" class="chat-history-info">histórico: aguardando…</span>
+      </div>
+
+      <div id="chatLog" class="chat-log" role="log" aria-live="polite">
+        <div class="chat-empty">
+          <strong>Conectando ao relay…</strong>
+          <p>As últimas mensagens aparecem aqui assim que o PC do jogo publicar.</p>
+        </div>
+      </div>
+
+      <p class="chat-note">Mensagens assinadas pelo PC do jogo. Novas mensagens só entram com o jogo aberto e a sonda ativa; o histórico completo fica retido no relay e pode ser carregado acima da conversa.</p>
+    </article>
+
+    <aside class="card exalted-card" id="exalted">
+      <div class="exalted-head">
+        <h2>Exalted</h2>
+        <span class="exalted-badge">detector</span>
+      </div>
+      <div class="exalted-total">
+        <strong id="exaltedCount">0</strong>
+        <span id="exaltedLabel">itens registrados</span>
+      </div>
+      <div id="exaltedList" class="exalted-list">
+        <p class="exalted-empty">Nenhum item Exalted detectado ainda.</p>
+      </div>
+      <p class="exalted-note">Conta quando o chat anuncia <em>“nick got the Exalted …”</em> e guarda o nick, o item e a data/hora.</p>
+    </aside>
+  </section>
+
+  <section class="card bosses-card" id="bosses">
+    <div class="bosses-head">
+      <h2>Rank de bosses</h2>
+      <span id="bossesTotal" class="bosses-total">nenhuma morte registrada</span>
     </div>
-    <button id="jump" class="jump" type="button">↓ novas mensagens <span id="jumpN"></span></button>
+    <p class="bosses-note">Conta quando o chat anuncia <em>“Boss has been defeated by Nick”</em> e mostra, por boss, quem mais o matou.</p>
+    <div id="bossesGrid" class="bosses-grid">
+      <p class="bosses-empty">Nenhum boss derrotado detectado ainda.</p>
+    </div>
+  </section>
+
+  <section class="card pvp-card" id="pvp">
+    <div class="pvp-head">
+      <h2>Rank PvP</h2>
+      <span id="pvpTotal" class="pvp-total">nenhuma kill registrada</span>
+    </div>
+    <p class="pvp-note">Conta quando o chat anuncia <em>“Jogador defeated Jogador”</em>. O rank soma as kills de cada player; abra “Matou” para ver as vítimas.</p>
+    <div id="pvpGrid" class="pvp-grid">
+      <p class="pvp-empty">Nenhuma kill PvP detectada ainda.</p>
+    </div>
   </section>
 </main>
 
-<footer>
-  <span>Somente leitura. A sonda não envia nada ao servidor do jogo.</span>
-  <span>Servidor local em <span class="kbd" id="origin">127.0.0.1</span></span>
-</footer>
+<footer>Project Jade · chat somente leitura · dados assinados</footer>
 
 <script>
 (function () {
   "use strict";
 
-  const API = "/api/messages";
-  const POLL_MS = 700;
+  // Relay publico: snapshots assinados publicados num topico MQTT publico.
+  // O topico nao e segredo; a assinatura RSA garante que so o PC do jogo publica.
+  var RELAY = {
+    topic: "jade/chat/f68d2b5dfe9b91346a90cf29/state",
+    pub: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjNrSgjRxoBgcgTFcQ5sopkpRFMmNs1pDZXHvDSMW5a+U5s+dV0tS4Ev0fPOXVy1sfWAjnf/anz8wPZIOgQAHhyjwo/TeuPgAdmesmzn03cKxG3ue7teYb0lkNcQ+wNj+eAWjM7iBsAub/YcHcNhqSXGOCyUqRzK6xV9BZsUsHV6vks86FYhiN4wNV6lBQglTBad8+uQs7mTEtueyFPNl0eQQ2iRfuYMwHSXSvbugUmAz7WnbN5gMRQgkgYdyEGnoVqdjxe68g/X+Nmy93Jgu+CJGvSmMHEU4xzUAzPlRW9a9g9GFTGA5XygRZjQ9rReYwm4lxFE3VjctTZ2bXqsD6QIDAQAB",
+    brokers: [
+      "wss://broker.hivemq.com:8884/mqtt",
+      "wss://broker.emqx.io:8084/mqtt"
+    ]
+  };
+  RELAY.historyTopic = RELAY.topic + "/history";
 
-  const logEl = document.getElementById("log");
-  const emptyEl = document.getElementById("empty");
-  const pillEl = document.getElementById("pill");
-  const pillText = document.getElementById("pillText");
-  const whoEl = document.getElementById("who");
-  const countEl = document.getElementById("count");
-  const updatedEl = document.getElementById("updated");
-  const jumpEl = document.getElementById("jump");
-  const jumpN = document.getElementById("jumpN");
-  const noticeEl = document.getElementById("notice");
-  document.getElementById("origin").textContent = location.host || "abra pelo servidor local";
+  var POLL_OK = 1000;
+  var POLL_ERR = 3000;
+  var BROKER_TIMEOUT = 12000;
+  var CHAT_PAGE = 500;
+  var MAX_CHAT_MESSAGES = 12000;
+  var PINGREQ = new Uint8Array([0xc0, 0x00]);
 
-  let last = 0;
-  let total = 0;
-  let stick = true;
-  let pending = 0;
-  let timer = null;
-  let failures = 0;
+  var params = new URLSearchParams(location.search);
+  var override = params.get("chat") || window.JADE_CHAT_API || "";
+  var sameBridge = location.protocol === "http:" && location.port === "8765";
+  var localMode = !!override || sameBridge || params.get("local") === "1";
+  var API = String(override || (sameBridge ? "" : "http://127.0.0.1:8765")).replace(/\/+$/, "");
 
-  if (location.protocol === "file:") {
-    noticeEl.textContent = "Esta página precisa ser aberta pelo servidor local: rode ./iniciar.sh e acesse http://127.0.0.1:8765/";
-    noticeEl.classList.add("show");
-  }
+  var logEl = document.getElementById("chatLog");
+  var emptyEl = logEl.querySelector(".chat-empty");
+  var stateEl = document.getElementById("chatState");
+  var stateText = document.getElementById("chatStateText");
+  var whoEl = document.getElementById("chatWho");
+
+  var countEl = document.getElementById("exaltedCount");
+  var labelEl = document.getElementById("exaltedLabel");
+  var exListEl = document.getElementById("exaltedList");
+  var exCardEl = document.getElementById("exalted");
+
+  var bossTotalEl = document.getElementById("bossesTotal");
+  var bossGridEl = document.getElementById("bossesGrid");
+  var pvpTotalEl = document.getElementById("pvpTotal");
+  var pvpGridEl = document.getElementById("pvpGrid");
+
+  var historyInfoEl = document.getElementById("historyInfo");
+  var loadOlderEl = document.getElementById("loadOlder");
+  var loadAllEl = document.getElementById("loadAll");
+  var jumpLatestEl = document.getElementById("jumpLatest");
+
+  var localTried = false;
+  var last = 0;
+  var timer = null;
+  var currentStatus = null;
+  var lastSnapshotAt = 0;
+  var lastExaltedCount = -1;
+
+  var chatMessages = [];
+  var chatIndex = Object.create(null);
+  var renderLimit = CHAT_PAGE;
+  var pendingNew = 0;
+  var historyLoaded = false;
+  var historyLoading = false;
+  var historyRetryAt = 0;
+  var historyError = "";
+  var historyNote = "";
+  var historyMeta = 0;
+  var historyTimer = null;
+  var historyView = false;
+
+  var relay = {
+    key: null,
+    ws: null,
+    buf: new Uint8Array(0),
+    attempts: 0,
+    timer: null,
+    ping: null,
+    lastRx: 0,
+    snapshots: 0,
+    connected: false,
+    ts: 0
+  };
+
+  /* ---------------------------------------------------------------- *
+   * Texto, mensagens e Exalted
+   * ---------------------------------------------------------------- */
 
   function stripTags(s) {
-    // Remove tags de rich text do TMP (<color=...>, <link=...>, </color> etc.).
     return String(s).replace(/<[^>]{0,240}>/g, "");
   }
 
@@ -268,14 +338,37 @@
     return stripTags(s).replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").trim();
   }
 
-  function classify(raw) {
-    let text = cleanText(raw);
-    let channel = "";
-    let system = false;
+  // Mensagens de sistema pessoais (do personagem logado) que nao aparecem.
+  const HIDDEN_SYSTEM_MESSAGES = {
+    "help me, my child": true,
+    "it's raiiiining gifts!": true,
+    "for this year... you are the gift": true,
+    "returned to the spawn point": true,
+    "skill target is out of range": true,
+    "you cannot use /stuck while in combat, dead, or changing scenes": true,
+    "you need a gift key in your inventory": true,
+    "this gift reward belongs to its opener": true
+  };
 
-    const ch = text.match(/^[\[(](global|party|whisper|sistema|system|servidor|server)[\])]\s*/i);
+  function isHiddenSystemMessage(raw) {
+    let t = cleanText(raw).replace(/\u2019/g, "'").replace(/\u00a0/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    if (!t) return false;
+    if (/^[^:\n]{1,30}:\s/.test(t)) return false; // "Nick: ..." = jogador
+    t = t.replace(/^[\[(](global|party|whisper|sistema|system|servidor|server)[\])]\s*/i, "");
+    const lower = t.toLowerCase().replace(/\.+$/, "");
+    if (/^you got \d+ online points?$/.test(lower)) return true;
+    return Object.prototype.hasOwnProperty.call(HIDDEN_SYSTEM_MESSAGES, lower);
+  }
+
+  function classify(raw) {
+    var text = cleanText(raw);
+    var channel = "";
+    var system = false;
+
+    var ch = text.match(/^[\[(](global|party|whisper|sistema|system|servidor|server)[\])]\s*/i);
     if (ch) {
-      const key = ch[1].toLowerCase();
+      var key = ch[1].toLowerCase();
       text = text.slice(ch[0].length);
       if (key === "global") channel = "global";
       else if (key === "party") channel = "party";
@@ -283,9 +376,9 @@
       else { system = true; channel = "system"; }
     }
 
-    let sender = "";
-    let body = text;
-    const m = text.match(/^([^:]{1,30}):\s*(.*)$/);
+    var sender = "";
+    var body = text;
+    var m = text.match(/^([^:]{1,30}):\s*(.*)$/);
     if (m) {
       sender = m[1].trim();
       body = m[2];
@@ -295,204 +388,1146 @@
     }
 
     if (!body) { body = text; sender = ""; }
-    return { channel: channel || (system ? "system" : "global"), system, sender, body, text };
+    return { channel: channel || (system ? "system" : "global"), system: system, sender: sender, body: body };
   }
 
   function timeLabel(ms) {
     if (!ms || typeof ms !== "number") return "";
-    const d = new Date(ms);
+    var d = new Date(ms);
     if (isNaN(d.getTime())) return "";
     return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   }
 
-  function addMessage(obj) {
-    if (obj && obj.type === "session") {
-      const div = document.createElement("div");
-      div.className = "divider";
-      const who = cleanText(obj.player || "");
-      div.textContent = who ? "sessão de " + who : "nova sessão";
-      logEl.appendChild(div);
+  function dateLabel(ms) {
+    if (!ms || typeof ms !== "number") return "";
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString("pt-BR", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit"
+    });
+  }
+
+  function parseExalted(raw, ts) {
+    var text = cleanText(raw);
+    var m = text.match(/^(.+?)\s+got the\s+(.+)$/i);
+    if (!m) return null;
+    var item = m[2].trim();
+    if (!/exalted/i.test(item)) return null;
+    var nick = m[1].trim();
+    if (!nick || nick.indexOf(":") >= 0) return null;
+    return {
+      t: typeof ts === "number" ? ts : Date.now(),
+      nick: nick.slice(0, 64),
+      item: item.slice(0, 160)
+    };
+  }
+
+  function renderExalted(ex) {
+    var count = ex && typeof ex.count === "number" ? ex.count : 0;
+    var items = ex && Array.isArray(ex.items) ? ex.items : [];
+
+    countEl.textContent = String(count);
+    labelEl.textContent = count === 1 ? "item registrado" : "itens registrados";
+    exListEl.replaceChildren();
+
+    if (!items.length) {
+      var empty = document.createElement("p");
+      empty.className = "exalted-empty";
+      empty.textContent = count
+        ? "O total já foi contado; os detalhes ainda não chegaram."
+        : "Nenhum item Exalted detectado ainda.";
+      exListEl.appendChild(empty);
+    } else {
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i] || {};
+        var row = document.createElement("div");
+        row.className = "ex-item";
+
+        var line = document.createElement("div");
+        line.className = "ex-line";
+        var nick = document.createElement("span");
+        nick.className = "ex-nick";
+        nick.textContent = cleanText(it.nick || "?") + " pegou";
+        line.appendChild(nick);
+        row.appendChild(line);
+
+        var name = document.createElement("div");
+        name.className = "ex-item-name";
+        name.textContent = cleanText(it.item || "Exalted");
+        row.appendChild(name);
+
+        var when = document.createElement("time");
+        when.className = "ex-when";
+        when.textContent = dateLabel(it.t);
+        row.appendChild(when);
+
+        exListEl.appendChild(row);
+      }
+      if (count > items.length) {
+        var more = document.createElement("p");
+        more.className = "exalted-empty";
+        more.textContent = "Mostrando os " + items.length + " mais recentes de " + count + ".";
+        exListEl.appendChild(more);
+      }
+    }
+
+    if (lastExaltedCount >= 0 && count > lastExaltedCount) {
+      exCardEl.classList.remove("flash");
+      void exCardEl.offsetWidth;
+      exCardEl.classList.add("flash");
+    }
+    lastExaltedCount = count;
+  }
+
+  function parsePvpKill(raw, ts) {
+    var text = cleanText(raw);
+    if (/\b(?:has been|was)\s+defeated\s+by\b/i.test(text)) return null;
+    var m = text.match(/^(.+?)\s+defeated\s+(.+)$/i);
+    if (!m) return null;
+    var killer = m[1].trim().replace(/[.!]+$/, "").trim();
+    var victim = m[2].trim().replace(/[.!]+$/, "").trim();
+    if (!killer || !victim) return null;
+    if (killer.indexOf(":") >= 0 || victim.indexOf(":") >= 0) return null;
+    if (killer.toLowerCase() === victim.toLowerCase()) return null;
+    if (killer.split(/\s+/).length > 4 || victim.split(/\s+/).length > 4) return null;
+    if (/\bdefeated\b/i.test(killer) || /\bdefeated\b/i.test(victim)) return null;
+    return {
+      t: typeof ts === "number" ? ts : Date.now(),
+      killer: killer.slice(0, 64),
+      victim: victim.slice(0, 64)
+    };
+  }
+
+  function renderPvp(data) {
+    var total = data && typeof data.kills === "number" ? data.kills : 0;
+    var players = data && Array.isArray(data.players) ? data.players : [];
+
+    pvpTotalEl.textContent = total
+      ? total + (total === 1 ? " kill · " : " kills · ") +
+        players.length + (players.length === 1 ? " jogador" : " jogadores")
+      : "nenhuma kill registrada";
+
+    pvpGridEl.replaceChildren();
+
+    if (!players.length) {
+      var empty = document.createElement("p");
+      empty.className = "pvp-empty";
+      empty.textContent = total
+        ? "O total já foi contado; os detalhes ainda não chegaram."
+        : "Nenhuma kill PvP detectada ainda.";
+      pvpGridEl.appendChild(empty);
       return;
     }
 
-    const raw = obj && typeof obj.text === "string" ? obj.text : "";
-    if (!raw) return;
+    for (var i = 0; i < players.length; i++) {
+      var p = players[i] || {};
+      var card = document.createElement("div");
+      card.className = "pvp-player";
 
-    const info = classify(raw);
-    const row = document.createElement("div");
-    row.className = "msg " + info.channel + (info.system ? " system" : "");
+      var top = document.createElement("div");
+      top.className = "pvp-top";
+      var name = document.createElement("span");
+      name.className = "pvp-name";
+      name.textContent = cleanText(p.name || "?");
+      var kills = document.createElement("span");
+      kills.className = "pvp-kills";
+      var n = typeof p.kills === "number" ? p.kills : 0;
+      kills.textContent = n + (n === 1 ? " kill" : " kills");
+      top.appendChild(name);
+      top.appendChild(kills);
+      card.appendChild(top);
 
-    const time = document.createElement("span");
-    time.className = "time";
-    time.textContent = timeLabel(obj.t);
-    row.appendChild(time);
-
-    const body = document.createElement("span");
-    body.className = "body";
-
-    if (!info.system && info.sender) {
-      if (info.channel === "party" || info.channel === "whisper") {
-        const ch = document.createElement("span");
-        ch.className = "ch";
-        ch.textContent = info.channel === "party" ? "GRUPO" : "SUSSURRO";
-        body.appendChild(ch);
+      if (p.last_victim) {
+        var last = document.createElement("div");
+        last.className = "pvp-last";
+        last.textContent = "última vítima: " + cleanText(p.last_victim) + " · " + dateLabel(p.last);
+        card.appendChild(last);
       }
-      const sender = document.createElement("span");
-      sender.className = "sender";
-      sender.textContent = info.sender + ":";
-      body.appendChild(sender);
-      body.appendChild(document.createTextNode(" "));
+
+      var victims = Array.isArray(p.victims) ? p.victims : [];
+      var details = document.createElement("details");
+      details.className = "pvp-details";
+      var summary = document.createElement("summary");
+      summary.textContent = "Matou (" + victims.length + ")";
+      details.appendChild(summary);
+
+      var list = document.createElement("ol");
+      list.className = "pvp-victims";
+      var shown = Math.min(victims.length, 10);
+      for (var j = 0; j < shown; j++) {
+        var v = victims[j] || {};
+        var li = document.createElement("li");
+        var pos = document.createElement("span");
+        pos.className = "pos";
+        pos.textContent = String(j + 1);
+        var nick = document.createElement("span");
+        nick.className = "nick";
+        nick.textContent = cleanText(v.nick || "?");
+        var kc = document.createElement("span");
+        kc.className = "k";
+        var kn = typeof v.kills === "number" ? v.kills : 0;
+        kc.textContent = kn + "x";
+        li.appendChild(pos);
+        li.appendChild(nick);
+        li.appendChild(kc);
+        list.appendChild(li);
+      }
+      details.appendChild(list);
+
+      if (victims.length > shown) {
+        var more = document.createElement("p");
+        more.className = "pvp-more";
+        more.textContent = "+" + (victims.length - shown) + " outras vítimas";
+        details.appendChild(more);
+      }
+      if (!victims.length) {
+        var none = document.createElement("p");
+        none.className = "pvp-more";
+        none.textContent = "Sem detalhes de vítimas.";
+        details.appendChild(none);
+      }
+
+      card.appendChild(details);
+      pvpGridEl.appendChild(card);
+    }
+  }
+
+  function parseBossKill(raw, ts) {
+    var text = cleanText(raw);
+    var m = text.match(/^(.+?)\s+(?:has been|was)\s+defeated by\s+(.+)$/i);
+    if (!m) return null;
+    var boss = m[1].trim();
+    var nick = m[2].trim();
+    if (!boss || !nick) return null;
+    if (boss.indexOf(":") >= 0 || nick.indexOf(":") >= 0) return null;
+    return {
+      t: typeof ts === "number" ? ts : Date.now(),
+      boss: boss.slice(0, 80),
+      nick: nick.slice(0, 64)
+    };
+  }
+
+  function renderBosses(data) {
+    var total = data && typeof data.kills === "number" ? data.kills : 0;
+    var bosses = data && Array.isArray(data.bosses) ? data.bosses : [];
+
+    bossTotalEl.textContent = total
+      ? total + (total === 1 ? " morte · " : " mortes · ") +
+        bosses.length + (bosses.length === 1 ? " boss" : " bosses")
+      : "nenhuma morte registrada";
+
+    bossGridEl.replaceChildren();
+
+    if (!bosses.length) {
+      var empty = document.createElement("p");
+      empty.className = "bosses-empty";
+      empty.textContent = total
+        ? "O total já foi contado; os detalhes ainda não chegaram."
+        : "Nenhum boss derrotado detectado ainda.";
+      bossGridEl.appendChild(empty);
+      return;
     }
 
-    const text = document.createElement("span");
-    text.className = "text";
-    text.textContent = info.body;
-    body.appendChild(text);
-    row.appendChild(body);
+    for (var i = 0; i < bosses.length; i++) {
+      var b = bosses[i] || {};
+      var card = document.createElement("div");
+      card.className = "boss";
 
-    logEl.appendChild(row);
-    total++;
+      var top = document.createElement("div");
+      top.className = "boss-top";
+      var name = document.createElement("span");
+      name.className = "boss-name";
+      name.textContent = cleanText(b.name || "Boss");
+      var kills = document.createElement("span");
+      kills.className = "boss-kills";
+      var n = typeof b.kills === "number" ? b.kills : 0;
+      kills.textContent = n + (n === 1 ? " morte" : " mortes");
+      top.appendChild(name);
+      top.appendChild(kills);
+      card.appendChild(top);
+
+      var killers = Array.isArray(b.killers) ? b.killers : [];
+      var list = document.createElement("ol");
+      list.className = "boss-rank";
+      var shown = Math.min(killers.length, 5);
+      for (var j = 0; j < shown; j++) {
+        var k = killers[j] || {};
+        var li = document.createElement("li");
+        var pos = document.createElement("span");
+        pos.className = "pos";
+        pos.textContent = String(j + 1);
+        var nick = document.createElement("span");
+        nick.className = "nick";
+        nick.textContent = cleanText(k.nick || "?");
+        var kc = document.createElement("span");
+        kc.className = "k";
+        var kn = typeof k.kills === "number" ? k.kills : 0;
+        kc.textContent = kn + "x";
+        li.appendChild(pos);
+        li.appendChild(nick);
+        li.appendChild(kc);
+        list.appendChild(li);
+      }
+      card.appendChild(list);
+
+      if (killers.length > shown) {
+        var more = document.createElement("div");
+        more.className = "boss-more";
+        var rest = killers.length - shown;
+        more.textContent = "+" + rest + (rest === 1 ? " outro no rank" : " outros no rank");
+        card.appendChild(more);
+      }
+
+      if (b.last) {
+        var last = document.createElement("div");
+        last.className = "boss-last";
+        last.textContent = "última morte: " + cleanText(b.last_nick || "?") + " · " + dateLabel(b.last);
+        card.appendChild(last);
+      }
+
+      bossGridEl.appendChild(card);
+    }
   }
 
   function removeEmpty() {
     if (emptyEl && emptyEl.parentNode) emptyEl.parentNode.removeChild(emptyEl);
   }
 
-  function atBottom() {
-    return logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 70;
-  }
-
-  function scrollBottom(smooth) {
-    logEl.scrollTo({ top: logEl.scrollHeight, behavior: smooth ? "smooth" : "auto" });
-    stick = true;
-    pending = 0;
-    jumpEl.classList.remove("show");
-  }
-
-  function showJump() {
-    jumpN.textContent = pending > 0 ? "(" + pending + ")" : "";
-    jumpEl.classList.add("show");
-  }
-
-  function setStatus(status) {
-    const fresh = !!(status && status.fresh);
-    const hasProbe = !!(status && status.probe);
-    const player = status && status.player ? String(status.player) : "";
-
-    pillEl.classList.remove("on", "off", "err");
-    if (fresh) {
-      pillEl.classList.add("on");
-      pillText.textContent = "Sonda online";
-      whoEl.textContent = player ? "personagem: " + player : "jogo conectado";
-    } else if (!hasProbe) {
-      pillEl.classList.add("off");
-      pillText.textContent = "Sem sonda ainda";
-      whoEl.textContent = "abra o jogo com ./sonda/jogar-com-chat.sh";
-    } else {
-      pillEl.classList.add("off");
-      pillText.textContent = "Jogo fechado";
-      whoEl.textContent = player
-        ? "última sessão: " + player
-        : "mostrando as últimas mensagens";
-    }
-
-    if (status && typeof status.age_ms === "number") {
-      const sec = Math.max(0, Math.round(status.age_ms / 1000));
-      updatedEl.textContent = fresh
-        ? "atualizado agora"
-        : "parado há " + (sec < 60 ? sec + " s" : Math.round(sec / 60) + " min");
-    } else {
-      updatedEl.textContent = "—";
-    }
-  }
-
-  function renderList(messages, reset) {
-    if (reset) {
-      logEl.replaceChildren();
-      total = 0;
-      if (!messages.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.innerHTML = '<div class="big">⌁</div><strong>Nenhuma mensagem</strong><p>O arquivo de mensagens foi reiniciado.</p>';
-        logEl.appendChild(empty);
-      }
-    }
-
-    removeEmpty();
-    const near = atBottom();
-    for (const obj of messages) addMessage(obj);
-    if (reset || near) scrollBottom(false);
-    else { pending += messages.length; showJump(); }
-  }
-
-  function updateCount() {
-    if (total === 0) {
-      countEl.textContent = "Nenhuma mensagem";
-    } else if (total === 1) {
-      countEl.textContent = "1 mensagem";
-    } else {
-      countEl.textContent = total + " mensagens";
-    }
-  }
-
-  async function poll() {
-    let data;
-    try {
-      const res = await fetch(API + "?since=" + last + "&limit=400", { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      data = await res.json();
-      failures = 0;
-      noticeEl.classList.remove("show");
-    } catch (err) {
-      failures++;
-      pillEl.classList.remove("on", "off");
-      pillEl.classList.add("err");
-      pillText.textContent = "Servidor offline";
-      whoEl.textContent = "verifique ./iniciar.sh";
-      if (failures >= 2) {
-        noticeEl.textContent = "Não consegui falar com o servidor local. Rode ./iniciar.sh no terminal.";
-        noticeEl.classList.add("show");
-      }
-      timer = setTimeout(poll, Math.min(5000, POLL_MS * 2));
+  function addMessage(obj) {
+    if (obj && obj.type === "session") {
+      var div = document.createElement("div");
+      div.className = "chat-div";
+      var who = cleanText(obj.player || "");
+      div.textContent = who ? "sessão de " + who : "nova sessão";
+      logEl.appendChild(div);
       return;
     }
 
-    setStatus(data.status);
+    var raw = obj && typeof obj.text === "string" ? obj.text : "";
+    if (!raw) return;
 
-    if (data.reset && last > 0) {
-      last = 0;
+    var info = classify(raw);
+    if (info.system && isHiddenSystemMessage(raw)) return;
+    var row = document.createElement("div");
+    row.className = "chat-msg " + info.channel + (info.system ? " system" : "");
+
+    var time = document.createElement("span");
+    time.className = "time";
+    time.textContent = timeLabel(obj.t);
+    row.appendChild(time);
+
+    var body = document.createElement("span");
+    body.className = "body";
+
+    if (!info.system && info.sender) {
+      if (info.channel === "party" || info.channel === "whisper") {
+        var ch = document.createElement("span");
+        ch.className = "ch";
+        ch.textContent = info.channel === "party" ? "GRUPO" : "SUSSURRO";
+        body.appendChild(ch);
+      }
+      var sender = document.createElement("span");
+      sender.className = "sender";
+      sender.textContent = info.sender + ":";
+      body.appendChild(sender);
+      body.appendChild(document.createTextNode(" "));
     }
 
-    if (data.messages && data.messages.length) {
-      renderList(data.messages, !!data.reset);
-      updateCount();
-    }
+    var text = document.createElement("span");
+    text.className = "text";
+    text.textContent = info.body;
+    body.appendChild(text);
+    row.appendChild(body);
+    logEl.appendChild(row);
+  }
 
-    if (typeof data.last === "number") {
-      if (data.last < last) {
-        // arquivo reiniciado no servidor: recarrega do zero
-        last = 0;
-      } else {
-        last = data.last;
+  function atBottom() {
+    return logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 60;
+  }
+
+  function scrollBottom() {
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function setState(kind, label, who) {
+    stateEl.className = "chat-status" + (kind ? " " + kind : "");
+    stateText.textContent = label;
+    whoEl.textContent = who || "\u00a0";
+  }
+
+  function effectiveFresh(status) {
+    if (!status || !status.fresh) return false;
+    if (lastSnapshotAt && Date.now() - lastSnapshotAt < 90000) return true;
+    var updated = typeof status.updated === "number" ? status.updated : 0;
+    if (!updated) return false;
+    var age = Date.now() - updated;
+    return age > -120000 && age < 120000;
+  }
+
+  function setStatus(status, reachable) {
+    var hasProbe = !!(status && status.probe);
+    var player = status && status.player ? String(status.player) : "";
+    var fresh = effectiveFresh(status);
+
+    if (!reachable) {
+      if (localMode) setState("off", "Ponte local não encontrada", "rode ./iniciar.sh no PC do jogo");
+      else setState("off", "Relay indisponível", "tentando reconectar…");
+      return;
+    }
+    if (fresh) {
+      setState("on", "Sonda online", player ? "personagem: " + player : "jogo conectado");
+    } else if (hasProbe) {
+      setState("off", "Jogo fechado", player ? "última sessão: " + player : "mostrando o histórico");
+    } else {
+      setState("off", localMode ? "Ponte ativa — aguardando o jogo" : "Relay ativo — aguardando o jogo",
+        "abra o jogo com ./sonda/jogar-com-chat.sh");
+    }
+  }
+
+  function messageKey(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    if (obj.type === "session") {
+      return "s|" + String(obj.t || 0) + "|" + String(obj.player || "");
+    }
+    return "m|" + String(obj.t || 0) + "|" + String(obj.s || 0) + "|" + String(obj.text || "");
+  }
+
+  function mergeMessages(list) {
+    if (!Array.isArray(list)) return 0;
+    var added = 0;
+    for (var i = 0; i < list.length; i++) {
+      var obj = list[i];
+      if (!obj || typeof obj !== "object") continue;
+      if (obj.type !== "session" && (typeof obj.text !== "string" || !obj.text)) continue;
+      var key = messageKey(obj);
+      if (!key || chatIndex[key]) continue;
+      chatIndex[key] = obj;
+      chatMessages.push(obj);
+      added++;
+    }
+    if (!added) return 0;
+
+    chatMessages.sort(function (a, b) {
+      return (typeof a.t === "number" ? a.t : 0) - (typeof b.t === "number" ? b.t : 0);
+    });
+
+    if (chatMessages.length > MAX_CHAT_MESSAGES) {
+      chatMessages = chatMessages.slice(-MAX_CHAT_MESSAGES);
+      chatIndex = Object.create(null);
+      for (var j = 0; j < chatMessages.length; j++) {
+        chatIndex[messageKey(chatMessages[j])] = chatMessages[j];
       }
     }
+    return added;
+  }
 
-    timer = setTimeout(poll, POLL_MS);
+  function resetChat() {
+    chatMessages = [];
+    chatIndex = Object.create(null);
+    renderLimit = CHAT_PAGE;
+    pendingNew = 0;
+    historyLoaded = false;
+    historyLoading = false;
+    historyError = "";
+    historyNote = "";
+    historyMeta = 0;
+    historyView = false;
+    if (historyTimer) { clearTimeout(historyTimer); historyTimer = null; }
+    logEl.replaceChildren();
+    emptyEl = null;
+    updateHistoryBar();
+  }
+
+  function renderChat(mode) {
+    var total = chatMessages.length;
+    if (!total) {
+      showEmpty("Abra o jogo com a sonda ativa para começar a capturar.");
+      updateHistoryBar();
+      return;
+    }
+
+    var start = Math.max(0, total - renderLimit);
+    var prevHeight = logEl.scrollHeight;
+    var prevTop = logEl.scrollTop;
+    logEl.replaceChildren();
+    emptyEl = null;
+    for (var i = start; i < total; i++) addMessage(chatMessages[i]);
+
+    if (mode === "bottom") {
+      scrollBottom();
+    } else if (mode === "keep") {
+      logEl.scrollTop = prevTop + (logEl.scrollHeight - prevHeight);
+    } else {
+      logEl.scrollTop = prevTop;
+    }
+
+    pendingNew = 0;
+    updateHistoryBar();
+  }
+
+  function updateHistoryBar() {
+    var total = chatMessages.length;
+    var older = Math.max(0, total - renderLimit);
+    var showCount = Math.min(total, renderLimit);
+
+    loadOlderEl.disabled = older <= 0;
+    loadOlderEl.textContent = older > 0
+      ? "Carregar mais antigas (" + older + ")"
+      : "Todas as mensagens carregadas";
+    loadAllEl.hidden = older <= 0;
+    loadAllEl.disabled = older <= 0;
+    jumpLatestEl.hidden = !(historyView || pendingNew > 0);
+    if (pendingNew > 0) {
+      jumpLatestEl.textContent = "Ir para o fim (" + pendingNew +
+        (pendingNew === 1 ? " nova)" : " novas)");
+    } else if (historyView) {
+      jumpLatestEl.textContent = "Voltar ao chat ao vivo";
+    }
+
+    var info;
+    if (historyError) info = historyError;
+    else if (historyLoaded) info = "histórico: " + total + (total === 1 ? " mensagem" : " mensagens");
+    else if (historyLoading) {
+      info = historyMeta
+        ? "baixando histórico (" + historyMeta + " mensagens)…"
+        : "carregando histórico completo…";
+    } else if (historyMeta) {
+      info = "histórico: " + historyMeta + (historyMeta === 1 ? " mensagem disponível" : " mensagens disponíveis");
+    } else {
+      info = historyNote || "histórico: aguardando…";
+    }
+
+    if (older > 0) info += " · mostrando as " + showCount + " mais recentes";
+    if (historyView) info += " · modo histórico (novas pausadas)";
+    historyInfoEl.textContent = info;
   }
 
   logEl.addEventListener("scroll", function () {
-    stick = atBottom();
-    if (stick) {
-      pending = 0;
-      jumpEl.classList.remove("show");
-    }
+    if (pendingNew > 0 && !historyView && atBottom()) renderChat("bottom");
   });
 
-  jumpEl.addEventListener("click", function () { scrollBottom(true); });
+  loadOlderEl.addEventListener("click", function () {
+    if (renderLimit >= chatMessages.length) return;
+    historyView = true;
+    renderLimit = Math.min(chatMessages.length, renderLimit + CHAT_PAGE);
+    renderChat("keep");
+  });
 
-  window.addEventListener("beforeunload", function () { if (timer) clearTimeout(timer); });
+  loadAllEl.addEventListener("click", function () {
+    historyView = true;
+    renderLimit = chatMessages.length;
+    renderChat("keep");
+  });
 
-  poll();
+  jumpLatestEl.addEventListener("click", function () {
+    historyView = false;
+    renderLimit = CHAT_PAGE;
+    renderChat("bottom");
+  });
+
+  function showEmpty(text) {
+    if (logEl.querySelector(".chat-msg") || logEl.querySelector(".chat-div")) return;
+    removeEmpty();
+    var box = document.createElement("div");
+    box.className = "chat-empty";
+    var strong = document.createElement("strong");
+    strong.textContent = "Sem mensagens por enquanto";
+    var p = document.createElement("p");
+    p.textContent = text || "Abra o jogo com a sonda ativa para começar a capturar.";
+    box.appendChild(strong);
+    box.appendChild(p);
+    logEl.appendChild(box);
+    emptyEl = box;
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Ponte local (fallback / PC do jogo)
+   * ---------------------------------------------------------------- */
+
+  var localExalted = { count: 0, items: [], seen: Object.create(null), dirty: false };
+  var localBosses = { kills: 0, bosses: Object.create(null), seen: Object.create(null), dirty: false };
+  var localPvp = { kills: 0, players: Object.create(null), seen: Object.create(null), dirty: false };
+
+  function resetLocalExalted() {
+    localExalted.count = 0;
+    localExalted.items = [];
+    localExalted.seen = Object.create(null);
+    localExalted.dirty = true;
+  }
+
+  function resetLocalBosses() {
+    localBosses.kills = 0;
+    localBosses.bosses = Object.create(null);
+    localBosses.seen = Object.create(null);
+    localBosses.dirty = true;
+  }
+
+  function resetLocalPvp() {
+    localPvp.kills = 0;
+    localPvp.players = Object.create(null);
+    localPvp.seen = Object.create(null);
+    localPvp.dirty = true;
+  }
+
+  function observeLocal(obj) {
+    var drop = parseExalted(obj && obj.text, obj && obj.t);
+    if (!drop) return;
+    var key = drop.t + "|" + drop.nick + "|" + drop.item;
+    if (localExalted.seen[key]) return;
+    localExalted.seen[key] = 1;
+    localExalted.count++;
+    localExalted.items.unshift(drop);
+    if (localExalted.items.length > 40) localExalted.items.length = 40;
+    localExalted.dirty = true;
+  }
+
+  function observeLocalBoss(obj) {
+    var kill = parseBossKill(obj && obj.text, obj && obj.t);
+    if (!kill) return;
+    var key = kill.t + "|" + kill.boss + "|" + kill.nick;
+    if (localBosses.seen[key]) return;
+    localBosses.seen[key] = 1;
+    var rec = localBosses.bosses[kill.boss];
+    if (!rec) {
+      rec = localBosses.bosses[kill.boss] = {
+        name: kill.boss, kills: 0, last: 0, last_nick: "", killers: Object.create(null)
+      };
+    }
+    rec.kills++;
+    rec.killers[kill.nick] = (rec.killers[kill.nick] || 0) + 1;
+    if (kill.t >= rec.last) {
+      rec.last = kill.t;
+      rec.last_nick = kill.nick;
+    }
+    localBosses.kills++;
+    localBosses.dirty = true;
+  }
+
+  function observeLocalPvp(obj) {
+    var kill = parsePvpKill(obj && obj.text, obj && obj.t);
+    if (!kill) return;
+    var key = kill.t + "|" + kill.killer + "|" + kill.victim;
+    if (localPvp.seen[key]) return;
+    localPvp.seen[key] = 1;
+    var rec = localPvp.players[kill.killer];
+    if (!rec) {
+      rec = localPvp.players[kill.killer] = {
+        name: kill.killer, kills: 0, last: 0, last_victim: "", victims: Object.create(null)
+      };
+    }
+    rec.kills++;
+    rec.victims[kill.victim] = (rec.victims[kill.victim] || 0) + 1;
+    if (kill.t >= rec.last) {
+      rec.last = kill.t;
+      rec.last_victim = kill.victim;
+    }
+    localPvp.kills++;
+    localPvp.dirty = true;
+  }
+
+  function localBossPayload() {
+    var arr = [];
+    for (var name in localBosses.bosses) {
+      var rec = localBosses.bosses[name];
+      var killers = [];
+      for (var nick in rec.killers) killers.push({ nick: nick, kills: rec.killers[nick] });
+      killers.sort(function (a, b) { return b.kills - a.kills || a.nick.localeCompare(b.nick); });
+      arr.push({
+        name: rec.name, kills: rec.kills, last: rec.last,
+        last_nick: rec.last_nick, killers: killers
+      });
+    }
+    arr.sort(function (a, b) {
+      return b.kills - a.kills || b.last - a.last || a.name.localeCompare(b.name);
+    });
+    return { kills: localBosses.kills, bosses: arr };
+  }
+
+  function localPvpPayload() {
+    var arr = [];
+    for (var name in localPvp.players) {
+      var rec = localPvp.players[name];
+      var victims = [];
+      for (var nick in rec.victims) victims.push({ nick: nick, kills: rec.victims[nick] });
+      victims.sort(function (a, b) { return b.kills - a.kills || a.nick.localeCompare(b.nick); });
+      arr.push({
+        name: rec.name, kills: rec.kills, last: rec.last,
+        last_victim: rec.last_victim, victims: victims
+      });
+    }
+    arr.sort(function (a, b) {
+      return b.kills - a.kills || b.last - a.last || a.name.localeCompare(b.name);
+    });
+    return { kills: localPvp.kills, players: arr };
+  }
+
+  async function poll() {
+    var url = (API || "") + "/api/messages?since=" + last + "&limit=2000";
+    var data;
+
+    try {
+      var res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      data = await res.json();
+    } catch (err) {
+      setStatus(null, false);
+      showEmpty("Não consegui falar com a ponte local. Rode ./iniciar.sh no computador do jogo e recarregue esta página.");
+      timer = setTimeout(poll, POLL_ERR);
+      return;
+    }
+
+    currentStatus = data.status || null;
+    setStatus(currentStatus, true);
+
+    if (data.reset && last > 0) {
+      last = 0;
+      resetLocalExalted();
+      resetLocalBosses();
+      resetLocalPvp();
+      resetChat();
+    }
+
+    historyLoaded = true;
+    if (data.messages && data.messages.length) {
+      var near = atBottom();
+      for (var i = 0; i < data.messages.length; i++) {
+        observeLocal(data.messages[i]);
+        observeLocalBoss(data.messages[i]);
+        observeLocalPvp(data.messages[i]);
+      }
+      var added = mergeMessages(data.messages);
+      if (added) {
+        if (!historyView && near) renderChat("bottom");
+        else {
+          pendingNew += added;
+          updateHistoryBar();
+        }
+      } else {
+        updateHistoryBar();
+      }
+    } else if (last === 0) {
+      showEmpty("Abra o jogo com a sonda ativa para começar a capturar.");
+    }
+
+    if (localExalted.dirty) {
+      renderExalted(localExalted);
+      localExalted.dirty = false;
+    }
+
+    if (localBosses.dirty) {
+      renderBosses(localBossPayload());
+      localBosses.dirty = false;
+    }
+
+    if (localPvp.dirty) {
+      renderPvp(localPvpPayload());
+      localPvp.dirty = false;
+    }
+
+    if (typeof data.last === "number") {
+      if (data.last < last) last = 0;
+      else last = data.last;
+    }
+
+    timer = setTimeout(poll, POLL_OK);
+  }
+
+  function tryLocalFallback() {
+    if (localTried || localMode) return;
+    localTried = true;
+    fetch(API + "/api/health", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.ok) return;
+        localMode = true;
+        closeRelaySocket();
+        if (relay.timer) clearTimeout(relay.timer);
+        if (relay.ping) clearInterval(relay.ping);
+        last = 0;
+        poll();
+      })
+      .catch(function () {});
+  }
+
+  /* ---------------------------------------------------------------- *
+   * Relay publico: MQTT 3.1.1 sobre WebSocket (sem dependencias)
+   * ---------------------------------------------------------------- */
+
+  function utf8Encode(str) { return new TextEncoder().encode(str); }
+  function utf8Decode(bytes) { return new TextDecoder().decode(bytes); }
+
+  function mqttString(str) {
+    var body = utf8Encode(str);
+    var out = new Uint8Array(2 + body.length);
+    out[0] = body.length >> 8;
+    out[1] = body.length & 255;
+    out.set(body, 2);
+    return out;
+  }
+
+  function varint(n) {
+    var out = [];
+    do {
+      var b = n % 128;
+      n = Math.floor(n / 128);
+      if (n) b |= 128;
+      out.push(b);
+    } while (n);
+    return new Uint8Array(out);
+  }
+
+  function makePacket(type, parts) {
+    var total = 0;
+    for (var i = 0; i < parts.length; i++) total += parts[i].length;
+    var head = varint(total);
+    var out = new Uint8Array(1 + head.length + total);
+    out[0] = type;
+    out.set(head, 1);
+    var pos = 1 + head.length;
+    for (var j = 0; j < parts.length; j++) {
+      out.set(parts[j], pos);
+      pos += parts[j].length;
+    }
+    return out;
+  }
+
+  function connectPacket(id) {
+    var variable = new Uint8Array([0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3c]);
+    return makePacket(0x10, [variable, mqttString(id)]);
+  }
+
+  function subscribePacket(id, topic) {
+    var pid = new Uint8Array([id >> 8, id & 255]);
+    return makePacket(0x82, [pid, mqttString(topic), new Uint8Array([0x00])]);
+  }
+
+  function unsubscribePacket(id, topic) {
+    var pid = new Uint8Array([id >> 8, id & 255]);
+    return makePacket(0xa2, [pid, mqttString(topic)]);
+  }
+
+  function parsePublish(header, body) {
+    var qos = (header >> 1) & 3;
+    if (body.length < 4) return null;
+    var tlen = (body[0] << 8) | body[1];
+    var extra = qos ? 2 : 0;
+    if (body.length < 2 + tlen + extra) return null;
+    var topic = utf8Decode(body.subarray(2, 2 + tlen));
+    return { topic: topic, payload: body.subarray(2 + tlen + extra) };
+  }
+
+  function b64ToBytes(s) {
+    var bin = atob(String(s).replace(/\s+/g, ""));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function handleRelayPacket(header, body, ws) {
+    var type = header >> 4;
+
+    if (type === 2) { // CONNACK
+      if (body.length < 2 || body[1] !== 0) {
+        try { ws.close(); } catch (e) {}
+        return;
+      }
+      relay.connected = true;
+      ws.send(subscribePacket(1, RELAY.topic));
+      if (relay.ping) clearInterval(relay.ping);
+      relay.ping = setInterval(function () {
+        if (!relay.connected || !relay.ws) return;
+        if (Date.now() - relay.lastRx > 90000) {
+          try { relay.ws.close(); } catch (e) {}
+          return;
+        }
+        try { relay.ws.send(PINGREQ); } catch (e) {}
+      }, 30000);
+      if (!relay.snapshots) setState("off", "Relay conectado — aguardando dados", "o histórico aparece assim que o jogo publicar");
+      return;
+    }
+
+    if (type === 3) { // PUBLISH
+      var msg = parsePublish(header, body);
+      if (!msg || !msg.payload.length) return;
+      if (msg.topic === RELAY.topic) verifySnapshot(msg.payload);
+      else if (msg.topic === RELAY.historyTopic) verifyHistory(msg.payload);
+    }
+  }
+
+  function consumePackets(buf, incoming, ws) {
+    var data = new Uint8Array(buf.length + incoming.length);
+    data.set(buf, 0);
+    data.set(incoming, buf.length);
+
+    while (data.length >= 2) {
+      var mult = 1;
+      var len = 0;
+      var i = 1;
+      var b;
+      do {
+        if (i >= data.length) return data;
+        b = data[i++];
+        len += (b & 127) * mult;
+        mult *= 128;
+      } while (b & 128);
+      if (data.length < i + len) return data;
+      handleRelayPacket(data[0], data.subarray(i, i + len), ws);
+      data = data.slice(i + len);
+    }
+    return data;
+  }
+
+  function applySnapshot(obj) {
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.msgs)) return;
+    if (typeof obj.ts === "number" && obj.ts <= relay.ts) return;
+    relay.ts = typeof obj.ts === "number" ? obj.ts : 0;
+    relay.snapshots++;
+    relay.attempts = 0;
+    currentStatus = obj.status || null;
+    lastSnapshotAt = Date.now();
+    setStatus(currentStatus, true);
+    renderExalted(obj.exalted);
+    renderBosses(obj.bosses);
+    renderPvp(obj.pvp);
+
+    if (obj.history && typeof obj.history.count === "number") {
+      historyMeta = obj.history.count;
+    }
+
+    var near = atBottom();
+    var added = mergeMessages(obj.msgs);
+    if (added) {
+      if (!historyView && near) renderChat("bottom");
+      else {
+        pendingNew += added;
+        updateHistoryBar();
+      }
+    } else {
+      updateHistoryBar();
+    }
+
+    if (!chatMessages.length) {
+      showEmpty("O relay está ativo, mas ainda não recebeu mensagens do jogo.");
+    }
+
+    if (!historyLoaded && !historyLoading) requestHistory();
+  }
+
+  function applyHistory(obj) {
+    if (!obj || obj.v !== 1 || !Array.isArray(obj.msgs)) return;
+    var near = atBottom();
+    var added = mergeMessages(obj.msgs);
+    historyLoaded = true;
+    historyLoading = false;
+    historyError = "";
+    historyNote = "";
+    if (typeof obj.msgs.length === "number") historyMeta = obj.msgs.length;
+    if (historyTimer) { clearTimeout(historyTimer); historyTimer = null; }
+
+    if (added) renderChat(near ? "bottom" : "keep");
+    else updateHistoryBar();
+
+    try {
+      if (relay.ws && relay.connected) relay.ws.send(unsubscribePacket(3, RELAY.historyTopic));
+    } catch (e) {}
+  }
+
+  function verifySnapshot(raw) {
+    if (!relay.key) return;
+    var cut = -1;
+    for (var i = 0; i < raw.length && i < 600; i++) {
+      if (raw[i] === 10) { cut = i; break; }
+    }
+    if (cut <= 0) return;
+
+    var sig;
+    try { sig = b64ToBytes(utf8Decode(raw.subarray(0, cut))); } catch (e) { return; }
+    var payload = raw.subarray(cut + 1);
+
+    crypto.subtle.verify({ name: "RSASSA-PKCS1-v1_5" }, relay.key, sig, payload)
+      .then(function (ok) {
+        if (!ok) {
+          console.warn("[chat] snapshot com assinatura inválida ignorado");
+          return;
+        }
+        var obj;
+        try { obj = JSON.parse(utf8Decode(payload)); } catch (e) { return; }
+        applySnapshot(obj);
+      })
+      .catch(function () {});
+  }
+
+  function decompressGzip(bytes) {
+    if (typeof DecompressionStream === "undefined") {
+      return Promise.reject(new Error("navegador sem DecompressionStream"));
+    }
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).arrayBuffer().then(function (buf) {
+      return new Uint8Array(buf);
+    });
+  }
+
+  function verifyHistory(raw) {
+    if (!relay.key) return;
+    var cut = -1;
+    for (var i = 0; i < raw.length && i < 600; i++) {
+      if (raw[i] === 10) { cut = i; break; }
+    }
+    if (cut <= 0) return;
+
+    var sig;
+    try { sig = b64ToBytes(utf8Decode(raw.subarray(0, cut))); } catch (e) { return; }
+    var payload = raw.subarray(cut + 1);
+
+    function failHistory(err) {
+      if (historyLoaded) return;
+      historyLoading = false;
+      historyRetryAt = Date.now() + 60000;
+      if (err && /DecompressionStream|gzip/i.test(String(err.message || err))) {
+        historyError = "histórico completo exige navegador atualizado";
+        historyRetryAt = Date.now() + 86400000;
+      }
+      updateHistoryBar();
+    }
+
+    crypto.subtle.verify({ name: "RSASSA-PKCS1-v1_5" }, relay.key, sig, payload)
+      .then(function (ok) {
+        if (!ok) {
+          console.warn("[chat] histórico com assinatura inválida ignorado");
+          failHistory();
+          return;
+        }
+        var compressed = payload.length > 1 && payload[0] === 0x1f && payload[1] === 0x8b;
+        var ready = compressed ? decompressGzip(payload) : Promise.resolve(payload);
+        return ready.then(function (bytes) {
+          var obj;
+          try { obj = JSON.parse(utf8Decode(bytes)); } catch (e) { failHistory(); return; }
+          applyHistory(obj);
+        });
+      })
+      .catch(failHistory);
+  }
+
+  function requestHistory() {
+    if (localMode || historyLoaded || historyLoading || historyError) return;
+    if (Date.now() < historyRetryAt) return;
+    if (!relay.ws || !relay.connected) return;
+
+    historyLoading = true;
+    updateHistoryBar();
+    try {
+      relay.ws.send(subscribePacket(2, RELAY.historyTopic));
+    } catch (e) {
+      historyLoading = false;
+      updateHistoryBar();
+      return;
+    }
+    if (historyTimer) clearTimeout(historyTimer);
+    historyTimer = setTimeout(function () {
+      if (historyLoaded) return;
+      historyLoading = false;
+      historyRetryAt = Date.now() + 60000;
+      historyNote = "histórico completo ainda não publicado — tentando de novo em 1 min";
+      updateHistoryBar();
+    }, 15000);
+  }
+
+  function closeRelaySocket() {
+    var ws = relay.ws;
+    if (!ws) return;
+    relay.ws = null;
+    relay.connected = false;
+    ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+    try { ws.close(); } catch (e) {}
+  }
+
+  function retryRelay() {
+    if (relay.timer) clearTimeout(relay.timer);
+    var delay = Math.min(15000, 800 * Math.pow(2, Math.min(4, relay.attempts)));
+    delay += Math.random() * 400;
+    relay.timer = setTimeout(openRelay, delay);
+    if (!relay.snapshots && relay.attempts >= 3) tryLocalFallback();
+  }
+
+  function openRelay() {
+    closeRelaySocket();
+    var url = RELAY.brokers[relay.attempts % RELAY.brokers.length];
+    var ws;
+    try { ws = new WebSocket(url, ["mqtt"]); } catch (e) { relay.attempts++; retryRelay(); return; }
+
+    relay.ws = ws;
+    ws.binaryType = "arraybuffer";
+    relay.buf = new Uint8Array(0);
+    relay.lastRx = Date.now();
+    relay.attempts++;
+
+    var guard = setTimeout(function () {
+      if (relay.ws === ws && !relay.connected) {
+        try { ws.close(); } catch (e) {}
+      }
+    }, BROKER_TIMEOUT);
+
+    ws.onopen = function () {
+      try { ws.send(connectPacket("jade-site-" + Math.random().toString(16).slice(2, 10))); } catch (e) {}
+    };
+    ws.onmessage = function (ev) {
+      relay.lastRx = Date.now();
+      if (!(ev.data instanceof ArrayBuffer)) return;
+      relay.buf = consumePackets(relay.buf, new Uint8Array(ev.data), ws);
+    };
+    ws.onerror = function () {
+      try { ws.close(); } catch (e) {}
+    };
+    ws.onclose = function () {
+      clearTimeout(guard);
+      if (relay.ws !== ws) return;
+      relay.ws = null;
+      relay.connected = false;
+      retryRelay();
+    };
+  }
+
+  function startRelay() {
+    if (!window.WebSocket) {
+      setState("off", "Navegador sem suporte ao relay", "use um navegador atualizado");
+      return;
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+      setState("off", "Relay exige HTTPS", "a verificação de assinatura precisa de um contexto seguro");
+      return;
+    }
+    var der;
+    try { der = b64ToBytes(RELAY.pub); } catch (e) { return; }
+    crypto.subtle.importKey("spki", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"])
+      .then(function (key) {
+        relay.key = key;
+        openRelay();
+      })
+      .catch(function () {
+        setState("off", "Falha ao carregar a chave do relay", "recarregue a página");
+      });
+  }
+
+  /* ---------------------------------------------------------------- */
+
+  setInterval(function () {
+    if (currentStatus) setStatus(currentStatus, true);
+  }, 15000);
+
+  window.addEventListener("beforeunload", function () {
+    if (timer) clearTimeout(timer);
+    if (relay.timer) clearTimeout(relay.timer);
+    if (relay.ping) clearInterval(relay.ping);
+    closeRelaySocket();
+  });
+
+  if (localMode) {
+    poll();
+  } else {
+    setState("", "Conectando ao relay…", "");
+    startRelay();
+  }
 })();
 </script>
 </body>

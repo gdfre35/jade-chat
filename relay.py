@@ -89,6 +89,45 @@ FRESH_MS = 5000             # status.json atualizado nos ultimos 5 s = jogo aber
 KEEPALIVE_S = 30
 DEBUG = os.environ.get("JADE_CHAT_RELAY_DEBUG", "0") == "1"
 
+# Mensagens de sistema pessoais (do personagem logado) que nao devem aparecer
+# no site. Comparadas sem tags de cor, sem prefixo de canal, sem diferenciar
+# maiusculas e ignorando o ponto final.
+HIDDEN_SYSTEM_MESSAGES = (
+    "help me, my child",
+    "it's raiiiining gifts!",
+    "for this year... you are the gift",
+    "returned to the spawn point",
+    "skill target is out of range",
+    "you cannot use /stuck while in combat, dead, or changing scenes",
+    "you need a gift key in your inventory",
+    "this gift reward belongs to its opener",
+)
+HIDDEN_ONLINE_POINTS_RE = re.compile(r"^you got \d+ online points?$")
+SENDER_PREFIX_RE = re.compile(r"^[^:\n]{1,30}:\s")
+HIDDEN_CHANNEL_RE = re.compile(
+    r"^[\[(](?:global|party|whisper|sistema|system|servidor|server)[\])]\s*",
+    re.IGNORECASE,
+)
+
+
+def is_hidden_system_message(text) -> bool:
+    """True para mensagens de sistema pessoais que nao devem ir para o site."""
+    if not isinstance(text, str) or not text:
+        return False
+    clean = TAG_RE.sub("", text)
+    clean = HIDDEN_CHANNEL_RE.sub("", clean)
+    clean = clean.replace("\u2019", "'").replace("\u00a0", " ")
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if not clean:
+        return False
+    # "Nick: texto" foi digitado por jogador; nunca filtra.
+    if SENDER_PREFIX_RE.match(clean):
+        return False
+    lowered = clean.lower().rstrip(".")
+    if lowered in HIDDEN_SYSTEM_MESSAGES:
+        return True
+    return bool(HIDDEN_ONLINE_POINTS_RE.match(lowered))
+
 
 def log(msg: str) -> None:
     line = time.strftime("%Y-%m-%d %H:%M:%S") + " " + msg
@@ -206,6 +245,8 @@ class MessageStore:
                 continue
             text = obj.get("text")
             if not isinstance(text, str) or not text:
+                continue
+            if is_hidden_system_message(text):
                 continue
             if len(text) > MAX_TEXT:
                 text = text[: MAX_TEXT - 1] + "\u2026"

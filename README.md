@@ -182,6 +182,15 @@ automaticamente.
 - **rank de bosses**: por boss, total de mortes e quem mais o matou.
 - **rank PvP**: kills por jogador e lista de quem matou quem.
 
+Mensagens de sistema pessoais do personagem logado não aparecem no site (nem no
+histórico): `You got N Online Point(s)`, `It's raiiiining gifts!`,
+`Help me, my child`, `For this year... YOU are the gift`,
+`Skill target is out of range.`, `Returned to the spawn point.`,
+`You cannot use /stuck while in combat, dead, or changing scenes.`,
+`You need a Gift Key in your inventory.` e
+`This gift reward belongs to its opener.` A lista fica em
+`HIDDEN_SYSTEM_MESSAGES` no `relay.py` (e no `index.html` como reforço).
+
 O site recebe do relay um snapshot ao vivo com as **últimas 300 entradas**
 (mensagens + divisores de sessão) e, sob demanda, um **histórico completo
 comprimido e assinado** com até **10.000 mensagens**. A barra acima do chat
